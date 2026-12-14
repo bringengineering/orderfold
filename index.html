@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orderfold — 엑셀 주문·재고를 10초 만에 거래처별 발주서로</title>
+<meta name="description" content="설치 없이 브라우저에서 주문 엑셀의 재고를 차감하고 거래처별 발주서와 다국어 발주문을 만듭니다. 서버 업로드 없음.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  /* Unified Coral-Red & Neutral Charcoal Palette (Zero Navy Blue) */
+  --navy-deep:#141214;
+  --navy:#242024;
+  --blue-dark:#C81E2D;
+  --blue:#E62E3D;
+  --blue-sky:#FF6B74;
+  --blue-soft:#FFF1F2;
+  --slate:#52525B;
+  --muted:#71717A;
+  --line:#EAEAEA;
+  --bg:#FAFAFA;
+  --white:#FFFFFF;
+}
+/* ==========================================================================
+   Orderfold Design System v1.0 (Stripe Original Palette · Single Source)
+   Shared by both index.html (Landing) and app.html (Workspace)
+   ========================================================================== */
+:root{
+  /* 1. Brand & Accent (Unified Coral-Red from Hero Mesh) */
+  --of-accent:#E62E3D;
+  --of-accent-hover:#C81E2D;
+  --of-accent-soft:#FFF1F2;
+  --of-cyan:#FF6B74;
+  --of-mesh:linear-gradient(125deg,#a960ee 0%,#ff333d 35%,#90e0ff 70%,#ffcb57 100%);
+
+  /* 2. Surfaces & Borders (Zero blue cast — Neutral Warm Charcoal & White) */
+  --of-bg:#FAFAFA;
+  --of-surface:#FFFFFF;
+  --of-surface-subtle:#F7F7F8;
+  --of-dark:#141214;
+  --of-dark-elevated:#221E22;
+  --of-line:#EAEAEA;
+  --of-line-strong:#D4D4D8;
+
+  /* 3. Ink / Typography */
+  --of-ink:#141416;
+  --of-ink-sub:#52525B;
+  --of-ink-muted:#71717A;
+
+  /* 4. Semantic Status */
+  --of-ok-bg:#ECFDF5;
+  --of-ok-ink:#047857;
+  --of-warn-bg:#FFF7ED;
+  --of-warn-ink:#9A3412;
+  --of-err-bg:#FEF2F2;
+  --of-err-ink:#B91C1C;
+
+  /* 5. Geometry & Elevation */
+  --of-radius-sm:6px;
+  --of-radius-md:8px;
+  --of-radius-lg:14px;
+  --of-shadow-sm:0 1px 3px rgba(10,37,64,.05);
+  --of-shadow-md:0 10px 30px rgba(10,37,64,.07);
+  --of-shadow-lg:0 28px 64px rgba(10,37,64,.22),0 2px 6px rgba(10,37,64,.08);
+
+  /* 6. Font Stack */
+  --of-font:"Pretendard Variable","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --of-mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--of-bg);color:var(--of-ink);
+  font-family:var(--of-font);font-size:14.5px;line-height:1.65;
+  letter-spacing:-0.015em;word-break:keep-all;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+
+/* Unified 3-Tier Button System (Exact same across Landing & App) */
+.of-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 16px;border-radius:var(--of-radius-md);
+  font-weight:600;font-size:13.5px;line-height:1.2;
+  border:1px solid transparent;cursor:pointer;
+  transition:background .14s,border-color .14s,color .14s,box-shadow .14s;
+  white-space:nowrap;
+}
+.of-btn:disabled{opacity:.45;cursor:not-allowed}
+.of-btn-primary{background:var(--of-accent);color:#fff;border-color:var(--of-accent)}
+.of-btn-primary:hover:not(:disabled){background:var(--of-accent-hover);border-color:var(--of-accent-hover)}
+.of-btn-secondary{background:var(--of-surface);color:var(--of-ink);border-color:var(--of-line-strong);box-shadow:var(--of-shadow-sm)}
+.of-btn-secondary:hover:not(:disabled){border-color:var(--of-accent);color:var(--of-accent)}
+.of-btn-dark{background:var(--of-dark);color:#fff;border-color:var(--of-dark)}
+.of-btn-dark:hover:not(:disabled){background:var(--of-dark-elevated)}
+.of-btn-ghost{background:transparent;color:var(--of-ink-sub);border-color:transparent}
+.of-btn-ghost:hover:not(:disabled){background:rgba(10,37,64,.05);color:var(--of-ink)}
+.of-btn-sm{padding:6px 12px;font-size:12.5px;border-radius:var(--of-radius-sm)}
+.of-btn-lg{padding:12px 22px;font-size:14.5px}
+
+/* Unified Card & Surface */
+.of-card{background:var(--of-surface);border:1px solid var(--of-line);border-radius:var(--of-radius-lg);box-shadow:var(--of-shadow-sm)}
+
+/* Unified Brand Mark */
+.of-logo{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-0.03em}
+.of-logo-mark{width:26px;height:26px;border-radius:7px;background:var(--of-accent);display:grid;place-items:center;flex-shrink:0}
+
+/* Unified Pill / Tag */
+.of-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:var(--of-radius-sm);font-size:11.5px;font-weight:600;background:var(--of-accent-soft);color:var(--of-accent)}
+.of-badge.ok{background:var(--of-ok-bg);color:var(--of-ok-ink)}
+.of-badge.warn{background:var(--of-warn-bg);color:var(--of-warn-ink)}
+
+/* Unified Segment Control */
+.of-seg{display:inline-flex;align-items:center;background:#EEF3F8;padding:3px;border-radius:var(--of-radius-md);gap:2px}
+.of-seg button{border:none;background:transparent;color:var(--of-ink-sub);padding:5px 11px;border-radius:var(--of-radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;transition:.12s}
+.of-seg button:hover{color:var(--of-ink)}
+.of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
+
+body{background:var(--of-surface);overflow-x:hidden}
+.wrap{width:min(1120px,92%);margin:0 auto;position:relative;z-index:2}
+
+/* Stripe Docs-Style Code Window for Dark Agent Section */
+.agent-shell{
+  display:grid;grid-template-columns:1fr 1.15fr;gap:36px;align-items:center;margin-bottom:52px;
+}
+.agent-points{display:grid;gap:14px;margin-top:24px}
+.ap{display:flex;gap:12px;align-items:flex-start}
+.ap-num{width:24px;height:24px;border-radius:6px;background:rgba(230,46,61,.25);color:#FFA4AC;font-weight:700;font-size:12px;display:grid;place-items:center;flex-shrink:0;margin-top:2px}
+.ap strong{display:block;font-size:14.5px;color:#fff;margin-bottom:2px}
+.ap span{display:block;font-size:13px;color:#A1A1AA}
+.code-win{
+  background:#1C181B;border:1px solid rgba(255,255,255,.1);border-radius:14px;
+  overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.cw-bar{
+  background:#262025;border-bottom:1px solid rgba(255,255,255,.08);
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.cw-tabs{display:flex;gap:4px}
+.cw-tabs button{
+  background:transparent;border:none;color:#A1A1AA;padding:5px 11px;border-radius:6px;
+  font-size:12px;font-weight:600;cursor:pointer;transition:.12s;
+}
+.cw-tabs button.on{background:#E62E3D;color:#fff}
+.cw-copy{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#F4F4F5;
+  padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.cw-copy:hover{background:rgba(255,255,255,.16)}
+.cw-body{
+  padding:20px;margin:0;font-family:var(--of-mono);font-size:12.5px;line-height:1.75;
+  color:#F4F4F5;overflow:auto;min-height:190px;
+}
+.cw-body .c-k{color:#FF858F}
+.cw-body .c-s{color:#FDE68A}
+.cw-body .c-c{color:#8E8890}
+.cw-body .c-n{color:#FDA4AF}
+.cw-foot{
+  background:#221D21;border-top:1px solid rgba(255,255,255,.08);
+  padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+@media(max-width:900px){.agent-shell{grid-template-columns:1fr}}
+
+/* =========================================================
+   1. Stripe Angled Mesh Hero — Bring Care Blue Palette
+   ========================================================= */
+.hero-shell{position:relative;overflow:hidden;padding-bottom:88px}
+.blue-mesh{
+  position:absolute;top:-150px;left:-10%;right:-10%;height:700px;z-index:0;
+  transform:skewY(-6.5deg);
+  background:linear-gradient(125deg,#a960ee 0%,#ff333d 35%,#90e0ff 70%,#ffcb57 100%);
+}
+
+header{position:relative;z-index:20;padding:18px 0;color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-0.03em;color:#fff}
+.logo-svg{width:26px;height:26px;display:block}
+.nav-links{display:flex;gap:26px;font-size:14px;font-weight:500;color:rgba(255,255,255,.88)}
+.nav-links a:hover{color:#fff}
+.nav-right{display:flex;align-items:center;gap:8px}
+.lang-pick{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.26);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500;cursor:pointer}
+.lang-pick option{color:var(--navy-deep);background:#fff}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:8px;font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-dark)}
+.btn.navy{background:var(--navy-deep);color:#fff}
+.btn.navy:hover{background:var(--navy)}
+.btn.white{background:#fff;color:var(--navy-deep)}
+.btn.white:hover{background:#EDF4FC}
+.btn.glass{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28)}
+.btn.glass:hover{background:rgba(255,255,255,.22)}
+.btn.outline{background:#fff;border-color:#CBD6E4;color:var(--navy-deep)}
+.btn.outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn.sm{padding:8px 14px;font-size:13px}
+
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:40px;align-items:center;padding-top:44px}
+.hero-eyebrow{display:inline-block;font-size:13px;font-weight:700;color:#0A2540;background:rgba(255,255,255,.65);padding:4px 12px;border-radius:999px;margin-bottom:16px}
+.hero-copy h1{margin:0 0 18px;font-size:clamp(34px,4.6vw,54px);line-height:1.15;letter-spacing:-0.035em;color:#0A2540;font-weight:800}
+.hero-copy p{margin:0 0 28px;font-size:16.5px;color:#1D354D;line-height:1.65;max-width:500px;font-weight:500}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero-note{margin-top:20px;font-size:13px;color:#1D354D;font-weight:600;display:flex;gap:18px;flex-wrap:wrap}
+
+/* Real App-Like Preview Window (No AI gradient boxes, no middot badges) */
+.app-window{
+  background:#fff;border-radius:14px;overflow:hidden;
+  box-shadow:0 28px 64px rgba(3,34,74,.24), 0 2px 6px rgba(3,34,74,.08);
+  border:1px solid rgba(3,34,74,.08);
+}
+.win-bar{
+  background:#F8FAFD;border-bottom:1px solid var(--line);
+  padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.win-file{font-size:12.5px;font-weight:600;color:var(--navy-deep);display:flex;align-items:center;gap:8px}
+.win-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block}
+.win-tabs{display:flex;gap:4px}
+.win-tabs button{background:transparent;border:1px solid transparent;color:var(--slate);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.win-tabs button.on{background:#fff;color:var(--blue);border-color:var(--line);box-shadow:0 1px 2px rgba(3,34,74,.05)}
+
+.win-summary{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-bottom:1px solid var(--line);background:#fff;
+}
+.ws-cell{padding:15px 18px;border-right:1px solid var(--line)}
+.ws-cell:last-child{border-right:none;background:#F7FAFE}
+.ws-cell span{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.ws-cell b{display:block;font-size:24px;font-weight:700;color:var(--navy-deep);margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.ws-cell:last-child b{color:var(--blue)}
+
+.win-table{width:100%;border-collapse:collapse;font-size:13px}
+.win-table th{background:#FAFCFE;color:var(--muted);font-weight:600;font-size:11.5px;text-align:left;padding:9px 16px;border-bottom:1px solid var(--line)}
+.win-table td{padding:11px 16px;border-bottom:1px solid #EEF2F7;vertical-align:middle}
+.win-table tr:last-child td{border-bottom:none}
+.win-table .vname{font-weight:600;color:var(--navy-deep);display:block}
+.win-table .vsub{font-size:12px;color:var(--muted)}
+.win-table .qty{font-weight:700;color:var(--blue);text-align:right;white-space:nowrap}
+.win-table .act{text-align:right;white-space:nowrap}
+.mini-act{display:inline-block;padding:4px 9px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--blue-soft);color:var(--blue);margin-left:4px}
+.mini-act.gray{background:#F1F4F8;color:var(--slate)}
+.win-foot{background:#FAFCFE;border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+
+/* =========================================================
+   2. Platform Strip
+   ========================================================= */
+.logos-strip{padding:24px 0;border-bottom:1px solid var(--line);background:#fff}
+.logos-flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logos-label{font-size:13px;font-weight:600;color:var(--muted)}
+.logos-list{display:flex;gap:8px;flex-wrap:wrap}
+.logos-list span{background:var(--bg);border:1px solid var(--line);padding:6px 12px;border-radius:6px;font-size:13px;font-weight:600;color:var(--navy)}
+
+/* =========================================================
+   3. Modular Solutions (Real UI Mockups, Not Terminal)
+   ========================================================= */
+.sec{padding:84px 0}
+.sec.alt{background:var(--bg)}
+.kicker{display:inline-block;color:var(--blue);font-weight:700;font-size:13px;margin-bottom:8px}
+.sec-head{max-width:640px;margin-bottom:40px}
+.sec-head.center{text-align:center;margin:0 auto 44px}
+.sec-head h2{margin:0 0 10px;font-size:clamp(26px,3.2vw,36px);line-height:1.25;letter-spacing:-0.03em;font-weight:700;color:var(--navy-deep)}
+.sec-head p{margin:0;color:var(--slate);font-size:15.5px}
+
+.mod-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:28px;align-items:start}
+.mod-tabs{display:grid;gap:8px}
+.mod-btn{text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;cursor:pointer;transition:.14s}
+.mod-btn:hover{border-color:#B4CDE8}
+.mod-btn.on{border-color:var(--blue);background:var(--blue-soft)}
+.mod-btn strong{display:block;font-size:15px;font-weight:700;color:var(--navy-deep);margin-bottom:3px}
+.mod-btn span{display:block;font-size:13px;color:var(--slate)}
+
+.mod-stage{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 12px 32px rgba(3,34,74,.06);min-height:340px;display:flex;flex-direction:column;justify-content:space-between}
+.stage-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.stage-head strong{font-size:15px;color:var(--navy-deep)}
+.stage-head span{font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:3px 9px;border-radius:6px}
+.stage-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
+.stage-tbl th,.stage-tbl td{padding:9px 10px;border-bottom:1px solid #EEF2F7;text-align:left}
+.stage-tbl th{color:var(--muted);font-weight:600;font-size:12px;background:#FAFCFE}
+.stage-msg{background:#F7FAFE;border:1px solid #D7E5F5;border-radius:10px;padding:16px;font-size:13.5px;line-height:1.7;color:var(--navy-deep);white-space:pre-line;margin-bottom:16px}
+
+/* =========================================================
+   4. Industry Cards
+   ========================================================= */
+.niche-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ncard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;transition:.15s}
+.ncard:hover{border-color:var(--blue-sky);box-shadow:0 10px 24px rgba(15,88,160,.08)}
+.ncard .ntag{font-size:12px;font-weight:600;color:var(--blue);margin-bottom:8px}
+.ncard h3{margin:0 0 8px;font-size:16.5px;font-weight:700}
+.ncard p{margin:0 0 18px;font-size:13.5px;color:var(--slate);flex:1}
+.ncard a{font-weight:600;font-size:13px;color:var(--blue)}
+
+/* =========================================================
+   5. Stripe Dark Slanted Architecture Band (Bring Deep Navy)
+   ========================================================= */
+.dark-band{position:relative;background:radial-gradient(ellipse 60% 70% at 80% 15%,rgba(230,46,61,.22),transparent 65%),#141214;color:#fff;padding:100px 0;overflow:hidden}
+.dark-band:before{content:"";position:absolute;top:-54px;left:-5%;right:-5%;height:110px;background:var(--bg);transform:skewY(-3deg)}
+.dark-band h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-0.03em;margin:0 0 12px;font-weight:700}
+.dark-band p.lead{color:#B8B2B8;font-size:16px;max-width:600px;margin:0 0 44px}
+.scale-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.sc-item{border-left:2px solid #E62E3D;padding-left:16px}
+.sc-item b{display:block;font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#fff;margin-bottom:6px}
+.sc-item span{display:block;font-size:13.5px;color:#B8B2B8}
+
+/* =========================================================
+   6. Pricing (Monthly/Annual Toggle + 3-Col + Matrix)
+   ========================================================= */
+.bill-toggle{display:inline-flex;align-items:center;background:#E5EDF6;padding:4px;border-radius:8px;gap:4px;margin-top:16px}
+.bill-toggle button{border:none;background:transparent;padding:7px 16px;border-radius:6px;font-weight:600;font-size:13px;color:var(--slate);cursor:pointer}
+.bill-toggle button.on{background:#fff;color:var(--navy-deep);box-shadow:0 1px 4px rgba(3,34,74,.1)}
+.save-tag{color:var(--blue);font-weight:700;margin-left:4px;font-size:12px}
+
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column}
+.pcard.featured{border:2px solid var(--blue);box-shadow:0 16px 40px rgba(15,88,160,.1);position:relative}
+.pop-badge{position:absolute;top:-12px;left:28px;background:var(--blue);color:#fff;padding:3px 10px;border-radius:6px;font-size:11.5px;font-weight:600}
+.pcard h3{margin:0 0 4px;font-size:19px;font-weight:700}
+.pcard .pdesc{font-size:13.5px;color:var(--slate);margin:0 0 18px}
+.pcard .pval{font-size:32px;font-weight:700;letter-spacing:-0.03em;margin:0 0 4px;color:var(--navy-deep)}
+.pcard .pval span{font-size:14px;font-weight:500;color:var(--muted)}
+.pcard .psub{font-size:12.5px;color:var(--blue);font-weight:600;min-height:18px}
+.pcard ul{list-style:none;padding:0;margin:20px 0 26px;flex:1;display:grid;gap:9px;font-size:14px;color:var(--slate)}
+.pcard li{padding-left:18px;position:relative}
+.pcard li:before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--blue-sky)}
+
+.matrix-wrap{margin-top:36px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+.matrix{width:100%;border-collapse:collapse;font-size:13.5px}
+.matrix th,.matrix td{padding:13px 18px;border-bottom:1px solid var(--line);text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left;font-weight:600;color:var(--navy-deep)}
+.matrix thead th{background:var(--bg);color:var(--slate);font-weight:600}
+.matrix .yes{color:var(--blue);font-weight:700}
+
+/* =========================================================
+   7. FAQ + Final CTA + Footer
+   ========================================================= */
+.faq-list{max-width:780px;margin:0 auto;display:grid;gap:10px}
+.faq-list details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.faq-list summary{font-weight:600;cursor:pointer;font-size:15px;color:var(--navy-deep)}
+.faq-list p{margin:10px 0 0;color:var(--slate);font-size:14px}
+
+.cta-banner{background:linear-gradient(125deg,#1A1416 0%,#7A1424 55%,#E62E3D 100%);color:#fff;border-radius:18px;padding:44px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cta-banner h2{margin:0 0 6px;font-size:26px;letter-spacing:-0.025em;font-weight:700}
+.cta-banner p{margin:0;color:rgba(225,238,252,.9);font-size:15px}
+
+footer{background:#fff;border-top:1px solid var(--line);padding:48px 0 36px;color:var(--slate);font-size:13px}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:24px;margin-bottom:28px}
+.foot-grid h4{margin:0 0 10px;color:var(--navy-deep);font-size:13.5px;font-weight:700}
+.foot-grid a{display:block;margin-bottom:6px;color:var(--slate)}
+.foot-grid a:hover{color:var(--blue)}
+
+dialog{border:none;border-radius:16px;padding:28px;width:min(520px,94%);box-shadow:0 24px 60px rgba(3,34,74,.32)}
+dialog::backdrop{background:rgba(3,34,74,.6)}
+.fgrid{display:grid;gap:12px;margin:14px 0}
+.fgrid label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.fgrid input,.fgrid select,.fgrid textarea{padding:9px 11px;border:1px solid #CBD6E4;border-radius:8px;font-size:14px}
+.copy-out{background:var(--blue-soft);border:1px solid #BFD7F2;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12.5px;white-space:pre-wrap;margin-top:10px}
+
+@media(max-width:960px){
+  .hero-grid,.mod-grid,.niche-grid,.scale-grid,.price-grid,.foot-grid{grid-template-columns:1fr}
+  .niche-grid,.scale-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .niche-grid,.scale-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="hero-shell">
+  <div class="blue-mesh"></div>
+  <header class="wrap">
+    <div class="nav">
+      <a class="logo" href="#">
+        <svg class="logo-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#FFFFFF" fill-opacity="0.16"/>
+          <path d="M9 15.5C9 11.9 11.9 9 15.5 9V15.5H9Z" fill="#79B8F3"/>
+          <path d="M16.5 9C20.1 9 23 11.9 23 15.5H16.5V9Z" fill="#FFFFFF"/>
+          <path d="M9 16.5H15.5V23C11.9 23 9 20.1 9 16.5Z" fill="#FFFFFF"/>
+          <path d="M17.5 17.5L22.5 22.5" stroke="#79B8F3" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        Orderfold
+      </a>
+      <nav class="nav-links">
+        <a href="#solutions" data-i="navSol">기능</a>
+        <a href="#niches" data-i="navNiche">업종별 사례</a>
+        <a href="#security" data-i="navSec">보안</a>
+        <a href="#pricing" data-i="navPrice">요금제</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-right">
+        <select id="langPick" class="lang-pick" aria-label="Language">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select>
+        <a class="btn glass sm" id="hdrCta" href="app.html?demo=fashion" data-i="navCta">작업실 열기</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="hero-eyebrow" data-i="badge">100% 영구 무료 · 사람과 AI 에이전트 모두를 위한 발주 엔진</span>
+      <h1 data-i="h1">전 세계 셀러와 AI를 위한<br>10초 발주 인프라.</h1>
+      <p data-i="lead">LLM이 계산하면 실수하는 500행 재고 차감과 중복 발주 차단. 사람은 브라우저에서 100% 무료로, AI 에이전트(Claude·Codex·n8n)는 CLI·JSON API로 즉시 호출하세요.</p>
+      <div class="hero-cta">
+        <a class="btn navy" id="heroStart" href="app.html?demo=fashion" data-i="ctaMain">무료로 바로 시작 →</a>
+        <a class="btn white" href="#agent-api" data-i="ctaSub">AI 에이전트 연동 (CLI · llms.txt)</a>
+      </div>
+      <div class="hero-note">
+        <span>전 기능 100% 무료 무제한</span>
+        <span>서버 업로드 0%</span>
+        <span>CLI · JS API · llms.txt 제공</span>
+      </div>
+    </div>
+
+    <!-- Real Spreadsheet/App Style Preview (Clean, No AI Tropes) -->
+    <div class="app-window" aria-label="실시간 발주 계산 미리보기">
+      <div class="win-bar">
+        <div class="win-file"><span class="win-dot"></span><span id="winFile">smartstore_20261214.xlsx</span></div>
+        <div class="win-tabs">
+          <button class="on" data-fc="fashion">의류 사입</button>
+          <button data-fc="global">Shopify</button>
+          <button data-fc="food">식자재</button>
+          <button data-fc="parts">부자재</button>
+        </div>
+      </div>
+      <div class="win-summary">
+        <div class="ws-cell"><span>주문 합계</span><b id="fcOrd">15장</b></div>
+        <div class="ws-cell"><span>창고 재고 차감</span><b id="fcStk">7장</b></div>
+        <div class="ws-cell"><span>실제 발주 수량</span><b id="fcNeed">8장</b></div>
+      </div>
+      <table class="win-table">
+        <thead><tr><th>거래처 / 대표 품목</th><th style="text-align:right">발주량</th><th style="text-align:right">내보내기</th></tr></thead>
+        <tbody id="fcRows"></tbody>
+      </table>
+      <div class="win-foot">
+        <span>오류 0건 · 재고 누락 없음</span>
+        <a href="app.html?demo=fashion" style="color:var(--blue);font-weight:600">직접 열어보기 →</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="logos-strip">
+  <div class="wrap logos-flex">
+    <span class="logos-label">원클릭 열 자동 인식 지원 플랫폼</span>
+    <div class="logos-list">
+      <span>네이버 스마트스토어</span>
+      <span>카페24</span>
+      <span>에이블리 · 지그재그</span>
+      <span>사방넷 · 이지어드민</span>
+      <span>Shopify</span>
+      <span>Amazon</span>
+      <span>WooCommerce</span>
+      <span>Etsy</span>
+    </div>
+  </div>
+</div>
+
+<!-- Modular Solutions with Real UI Previews -->
+<section id="solutions" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">핵심 기능</span>
+      <h2>발주 작업에서 가장 실수가 잦은<br>4단계를 자동으로 처리합니다</h2>
+      <p>무거운 ERP를 새로 배울 필요 없이, 지금 쓰는 주문·재고 엑셀을 그대로 올리면 됩니다.</p>
+    </div>
+    <div class="mod-grid">
+      <div class="mod-tabs">
+        <button class="mod-btn on" data-mod="0">
+          <strong>1. 쇼핑몰 원본 엑셀 자동 인식</strong>
+          <span>18개 열 중 필요한 5개 열만 자동 연결. 앞자리 0 품번(00124)과 쉼표 옵션 유지.</span>
+        </button>
+        <button class="mod-btn" data-mod="1">
+          <strong>2. 오발주 차단 및 유사 옵션 매칭</strong>
+          <span>수량 오타나 재고 누락 시 발주 잠금. BLK-F와 블랙/FREE처럼 표기가 달라도 연결 제안.</span>
+        </button>
+        <button class="mod-btn" data-mod="2">
+          <strong>3. 거래처별 엑셀·카톡·다국어 발주문</strong>
+          <span>거래처별 엑셀 ZIP 일괄 저장과 한국어·영어·중국어(1688)·일본어 발주문 복사.</span>
+        </button>
+        <button class="mod-btn" data-mod="3">
+          <strong>4. 오전 확정 후 오후 추가발주 비교</strong>
+          <span>오후 누적 주문을 올리면 오전에 이미 보낸 수량을 제외하고 추가분만 정확히 계산.</span>
+        </button>
+      </div>
+      <div class="mod-stage" id="modStage"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Multi-Niche Showcase -->
+<section id="niches" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">업종별 활용</span>
+      <h2>같은 발주 엔진으로 4개 업종에서 바로 쓸 수 있습니다</h2>
+      <p>업종을 선택하면 샘플 데이터가 담긴 작업실이 바로 열립니다.</p>
+    </div>
+    <div class="niche-grid">
+      <div class="ncard">
+        <span class="ntag">의류 · 사입몰</span>
+        <h3>동대문 의류 쇼핑몰</h3>
+        <p>색상·사이즈 옵션별로 창고 재고를 차감하고 도매처별 엑셀과 사입삼촌 카톡 발주문을 만듭니다.</p>
+        <a href="app.html?demo=fashion">의류 예시 열기 →</a>
+      </div>
+      <div class="ncard">
+        <span class="ntag">글로벌 셀러</span>
+        <h3>Shopify · Amazon 스토어</h3>
+        <p>해외 스토어 주문에서 창고 재고를 빼고 해외·중국(1688) 공급처용 영문·중문 발주문을 생성합니다.</p>
+        <a href="app.html?demo=global&lang=en">글로벌 예시 열기 →</a>
+      </div>
+      <div class="ncard">
+        <span class="ntag">프랜차이즈</span>
+        <h3>식자재 · 카페 본사</h3>
+        <p>가맹점 일일 주문을 합산하고 본사 창고 재고를 차감한 뒤 원두·우유·포장재 공급사별로 나눕니다.</p>
+        <a href="app.html?demo=food">식자재 예시 열기 →</a>
+      </div>
+      <div class="ncard">
+        <span class="ntag">도소매 B2B</span>
+        <h3>공구 · 부자재 · 화장품</h3>
+        <p>500행 이상의 대용량 주문표도 0.2초 만에 정리하고 재고가 충분한 품목은 발주서에서 제외합니다.</p>
+        <a href="app.html?demo=parts">부자재 예시 열기 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI Agent Integration Section (Unified Stripe Docs Style) -->
+<section id="agent-api" class="dark-band">
+  <div class="wrap">
+    <div class="agent-shell">
+      <div>
+        <span class="kicker" style="color:#FF6B74">AI-AGENT FIRST ARCHITECTURE</span>
+        <h2>이제 발주는 사람이 아니라<br>AI 에이전트가 실행합니다.</h2>
+        <p class="lead" style="margin-bottom:0">GPT·Claude·Gemini는 수백 행 엑셀의 재고 차감과 중복 발주 검산에서 반드시 실수합니다. 계산은 1,036건 검증을 통과한 오더폴드에 맡기고, AI 에이전트는 JSON만 받아 다음 업무를 처리하세요.</p>
+        <div class="agent-points">
+          <div class="ap"><div class="ap-num">1</div><div><strong>단일 파일 CLI (외부 패키지 0)</strong><span>Claude Code·Codex·n8n이 터미널에서 stdin JSON으로 즉시 호출</span></div></div>
+          <div class="ap"><div class="ap-num">2</div><div><strong>브라우저 자동화 JS API</strong><span>Playwright·MCP 에이전트가 UI 클릭 없이 1줄로 무오류 발주서 반환</span></div></div>
+          <div class="ap"><div class="ap-num">3</div><div><strong>표준 문서 llms.txt 내장</strong><span>전 세계 AI 에이전트가 스키마와 호출법을 1초 만에 자동 학습</span></div></div>
+        </div>
+      </div>
+
+      <div class="code-win">
+        <div class="cw-bar">
+          <div class="cw-tabs">
+            <button class="on" data-cw="cli">CLI (Node.js)</button>
+            <button data-cw="api">Browser JS API</button>
+            <button data-cw="out">JSON 응답 예시</button>
+          </div>
+          <button class="cw-copy" id="btnCopyCode">코드 복사</button>
+        </div>
+        <pre class="cw-body" id="cwBody"></pre>
+        <div class="cw-foot">
+          <span style="font-size:12px;color:#8EA5BC">외부 서버 호출 없음 · 100% 로컬 무오류 연산</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="of-btn of-btn-primary of-btn-sm" href="orderfold-mcp.mjs" download>MCP 서버 받기</a>
+            <a class="of-btn of-btn-sm" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18)" href="agent-cli.mjs" download>CLI 받기</a>
+            <a class="of-btn of-btn-sm" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18)" href="llms.txt" target="_blank">llms.txt</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scale-grid" id="security">
+      <div class="sc-item"><b>100% 무료</b><span>행·거래처·ZIP·오후 비교 제한 없음</span></div>
+      <div class="sc-item"><b>0% 업로드</b><span>브라우저·로컬 CLI 실행 (GDPR 안전)</span></div>
+      <div class="sc-item"><b>1,036건</b><span>엣지 케이스 및 재고 조합 검산 통과</span></div>
+      <div class="sc-item"><b>4개국어</b><span>한국어·영어·중국어(1688)·일본어 PO</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing (100% Free Core + Enterprise B2B AI Pipeline) -->
+<section id="pricing" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">OPEN FREE INFRASTRUCTURE</span>
+      <h2>도구는 100% 무료, 기업 맞춤 파이프라인만 유료</h2>
+      <p>개인·소규모 셀러와 AI 에이전트 사용자는 모든 기능을 영구 무료로 쓰실 수 있습니다.</p>
+    </div>
+
+    <div class="price-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="pcard featured">
+        <span class="pop-badge">100% 영구 무료</span>
+        <h3>웹 작업실 (사람용)</h3>
+        <p class="pdesc">행·거래처 제한 없이 모든 기능 무료 개방</p>
+        <div class="pval">0원 <span>/ 영구 무료</span></div>
+        <div class="psub">회원가입·설치·카드 등록 없음</div>
+        <ul>
+          <li>주문 행 · 거래처 수 무제한</li>
+          <li>국내·해외 8대 쇼핑몰 엑셀 자동 인식</li>
+          <li>거래처별 엑셀 · CSV ZIP 일괄 저장</li>
+          <li>오전 확정 후 오후 누적 추가발주 비교</li>
+          <li>한·영·중(1688)·일 4개국어 발주문 복사</li>
+        </ul>
+        <a class="btn primary" href="app.html?demo=fashion">지금 무료로 쓰기</a>
+      </div>
+
+      <div class="pcard">
+        <h3>AI 에이전트 · 자동화 프로 팩</h3>
+        <p class="pdesc">자는 동안 바로 받아 쓰는 실전 템플릿 + 자동화 팩</p>
+        <div class="pval">$19 <span>/ 1회 결제 (약 2.6만원)</span></div>
+        <div class="psub">글로벌 카드 자동 결제 (Polar) · 즉시 다운로드</div>
+        <ul>
+          <li>기본 MCP · CLI · 웹 작업실은 100% 무료 포함</li>
+          <li>국내·해외 8대 쇼핑몰 실전 엑셀/CSV 템플릿 팩</li>
+          <li>Claude Code · Cursor · n8n 자동화 워크플로우 JSON</li>
+          <li>거래처별 다국어(한·영·중·일) 발주 프롬프트 팩</li>
+          <li>신규 쇼핑몰 프리셋 평생 업데이트 + 우선 지원</li>
+        </ul>
+        <a class="btn primary" id="btnPolarBuy" href="https://buy.polar.sh/polar_cl_1lqsm0Z0mgYtGox1DBVZoUVizX9cumib5SwRE1KdhvY" target="_blank" rel="noopener">Polar로 즉시 구매 ($19)</a>
+      </div>
+
+      <div class="pcard">
+        <h3>기업 맞춤 AI 발주 파이프라인</h3>
+        <p class="pdesc">쇼핑몰 API 수집부터 사내 에이전트 자동화까지</p>
+        <div class="pval">50만원~ <span>/ 1회 구축 (가정)</span></div>
+        <div class="psub">월 9.9만원 유지보수 선택 (가정)</div>
+        <ul>
+          <li>스마트스토어·Shopify·ERP 자동 수집 연동</li>
+          <li>사내 AI 비서(슬랙·카톡 승인) 파이프라인 구축</li>
+          <li>거래처별 전용 발주서·MOQ·세트 분해 세팅</li>
+          <li>담당 직원 1:1 온보딩 및 실전 테스트</li>
+          <li>오프라인 Windows 전용 MCP 빌드 옵션</li>
+        </ul>
+        <button class="btn navy" data-pick="기업 맞춤 AI 발주 파이프라인 (50만원~)">도입 상담 신청</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stage-1 Lead Funnel: Free Guide PDF + Seller AI Automation Community -->
+<section id="funnel" class="sec" style="padding-bottom:24px">
+  <div class="wrap">
+    <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:16px;padding:30px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+      <div style="max-width:620px">
+        <span class="kicker" style="margin-bottom:6px">무료 실전 가이드 &amp; 셀러 자동화 커뮤니티</span>
+        <h3 style="margin:0 0 6px;font-size:21px;letter-spacing:-0.02em;color:#141416">발주·재고 AI 자동화 실전 가이드 PDF (4P) 무료 배포 중</h3>
+        <p style="margin:0;color:#52525B;font-size:14px">스마트스토어·Shopify 10초 발주 워크플로우, Claude/Cursor MCP 1분 연결법, 오발주 0건 체크리스트를 한 권에 담았습니다. 셀러 자동화 단톡방에서 무료 라이브와 신규 자동화 도구도 가장 먼저 받아보세요.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="of-btn of-btn-primary of-btn-lg" id="btnGuidePdf" href="Orderfold-AI-Guide.pdf" download>무료 가이드 PDF 받기</a>
+        <a class="of-btn of-btn-secondary of-btn-lg" id="btnJoinCommunity" href="#consult">셀러 자동화 단톡방 입장</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="sec">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="kicker">자주 묻는 질문</span>
+      <h2>도입 전 많이 물어보시는 내용</h2>
+    </div>
+    <div class="faq-list">
+      <details open><summary>고객 주문 파일이 정말 외부 서버에 저장되지 않나요?</summary><p>네. 오더폴드는 100% 사용자 브라우저 안에서만 엑셀을 읽고 계산합니다. 파일을 연 뒤 인터넷 연결을 끊어도 그대로 작동하며, 전화번호나 이메일 등 개인정보가 포함되면 경고를 띄웁니다.</p></details>
+      <details><summary>스마트스토어·카페24·Shopify 원본 엑셀을 그대로 올려도 되나요?</summary><p>네. 여러 열이 섞인 원본 엑셀을 그대로 올리면 주문행ID·거래처·상품코드·옵션·수량 5개 열을 자동으로 찾아 미리보기로 보여줍니다. 앞자리 0이 포함된 품번(00124)도 유지됩니다.</p></details>
+      <details><summary>중국 1688이나 해외 거래처에 보낼 발주문도 만들 수 있나요?</summary><p>네. 작업실 3단계에서 발주문 언어를 한국어·English·中文·日本語 중 선택하면 수량이 반영된 거래처별 메시지가 바로 생성됩니다.</p></details>
+      <details><summary>Pro 기능은 결제 전에 먼저 테스트해 볼 수 있나요?</summary><p>네. 작업실 우측 상단 업그레이드 버튼에서 내부 체험 키(OF-PRO-2026-DEMO)를 입력하면 ZIP 일괄 저장과 오후 추가발주 비교를 바로 써보실 수 있습니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-banner">
+      <div>
+        <h2>내일 아침 발주부터 10초로 줄여보세요.</h2>
+        <p>회원가입이나 설치 없이 지금 바로 브라우저에서 체험할 수 있습니다.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn white" href="app.html?demo=fashion">무료 작업실 열기</a>
+        <button class="btn glass" id="btnFootConsult">B2B 상담 신청</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <strong style="font-size:17px;color:var(--navy-deep)">Orderfold</strong>
+        <p style="margin:8px 0 0">Bring Care Color System · Zero-Server PO Engine.<br>설치와 서버 업로드 없이 10초 만에 거래처별 발주서를 정리합니다.</p>
+      </div>
+      <div>
+        <h4>작업실 데모</h4>
+        <a href="app.html?demo=fashion">의류·사입몰</a>
+        <a href="app.html?demo=global&lang=en">Shopify Global</a>
+        <a href="app.html?demo=food">식자재·카페 본사</a>
+        <a href="app.html?demo=parts">공구·부자재 B2B</a>
+      </div>
+      <div>
+        <h4>안내</h4>
+        <a href="#solutions">핵심 기능</a>
+        <a href="#security">로컬 보안</a>
+        <a href="#pricing">요금제 비교</a>
+        <a href="#faq">자주 묻는 질문</a>
+      </div>
+      <div>
+        <h4>도입 문의</h4>
+        <a href="#" id="footModalLink">Pro 사전 신청 · B2B 상담</a>
+        <span style="display:block;margin-top:8px;font-size:12px;color:var(--muted)">표기 가격은 초기 검증용 가정치이며 대표 승인 후 확정됩니다.</span>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)">
+      <span>© 2026 Orderfold</span>
+      <span>100% Client-Side · 0% Server Storage</span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="consultModal">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0;font-size:18px">Pro · B2B 도입 사전 신청</h3>
+    <button onclick="document.getElementById('consultModal').close()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted)">닫기</button>
+  </div>
+  <p style="font-size:13px;color:var(--slate);margin:6px 0 0">외부 서버 전송 없이 상담용 신청서 문구를 만들어 복사합니다. (실제 고객 명단은 넣지 마세요)</p>
+  <div class="fgrid">
+    <label>희망 플랜
+      <select id="fPlan">
+        <option>Pro 셀프</option>
+        <option>B2B 맞춤 자동화 (50만원~)</option>
+        <option>글로벌 멀티샵 커스텀 문의</option>
+      </select>
+    </label>
+    <label>업종 / 사용 플랫폼 <input id="fMall" placeholder="예: 의류 사입 · 스마트스토어 + 에이블리"></label>
+    <label>일 평균 주문 행 / 거래처 수 <input id="fVol" placeholder="예: 하루 150행 / 거래처 12곳"></label>
+    <label>가장 해결하고 싶은 문제 <textarea id="fPain" rows="2" placeholder="예: 오후 추가발주 중복 확인, 중국 1688 발주문 작성"></textarea></label>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn primary sm" id="btnGenInquiry">신청서 생성 및 복사</button>
+    <a class="btn outline sm" href="app.html?demo=fashion">먼저 무료 체험하기</a>
+  </div>
+  <div id="inquiryOut" class="copy-out" hidden></div>
+</dialog>
+
+<script>
+const FC_DATA = {
+  fashion: { file: 'smartstore_20261214.xlsx', ord: '15장', stk: '7장', need: '8장', rows: [
+    ['도매A (디오트)', '00124 블랙/FREE 외 1건', '3장'],
+    ['도매B (APM)', 'JK-204 네이비/L 외 1건', '3장'],
+    ['도매C (청평화)', 'KN-501 크림/FREE 외 1건', '2장']
+  ]},
+  global: { file: 'shopify_orders_us.xlsx', ord: '21 pcs', stk: '10 pcs', need: '11 pcs', rows: [
+    ['Shenzhen Factory A', 'HD-001 Black / L', '5 pcs'],
+    ['Seoul Studio B', 'CAP-09 Navy / OS', '4 pcs'],
+    ['Tokyo Craft C', 'BAG-12 Olive / Std', '2 pcs']
+  ]},
+  food: { file: 'franchise_daily_1214.xlsx', ord: '45건', stk: '16건', need: '29건', rows: [
+    ['로스터리A', '하우스블렌드 1kg 외 1건', '17팩'],
+    ['유제품B', '바리스타 우유 1L (12입)', '9박스'],
+    ['포장재C', '투명컵 16oz (1000입)', '3박스']
+  ]},
+  parts: { file: 'b2b_parts_500rows.xlsx', ord: '45박스', stk: '20박스', need: '25박스', rows: [
+    ['대한볼트', '육각볼트 M6x20 (100입)', '9박스'],
+    ['성진실리콘', '바이오실리콘 백색 300ml', '12박스'],
+    ['한일테이프', '청면테이프 50mm (30롤)', '4박스']
+  ]}
+};
+
+function setFc(k) {
+  const d = FC_DATA[k];
+  document.querySelectorAll('[data-fc]').forEach(b => b.classList.toggle('on', b.dataset.fc === k));
+  document.getElementById('winFile').textContent = d.file;
+  document.getElementById('fcOrd').textContent = d.ord;
+  document.getElementById('fcStk').textContent = d.stk;
+  document.getElementById('fcNeed').textContent = d.need;
+  document.getElementById('fcRows').innerHTML = d.rows.map(([v, s, q]) =>
+    `<tr><td><span class="vname">${v}</span><span class="vsub">${s}</span></td><td class="qty">${q}</td><td class="act"><span class="mini-act">카톡 복사</span><span class="mini-act gray">엑셀</span></td></tr>`
+  ).join('');
+}
+document.querySelectorAll('[data-fc]').forEach(b => b.onclick = () => setFc(b.dataset.fc));
+setFc('fashion');
+
+const MODS = [
+  {
+    title: '스마트스토어 18열 엑셀 자동 연결 미리보기',
+    tag: '열 자동 인식',
+    body: `<table class="stage-tbl">
+      <thead><tr><th>원본 엑셀 열 이름</th><th>연결된 항목</th><th>샘플 값 (원본 유지)</th></tr></thead>
+      <tbody>
+        <tr><td>상품주문번호</td><td>주문행ID</td><td>202612140001</td></tr>
+        <tr><td>공급처</td><td>거래처</td><td>도매A(디오트)</td></tr>
+        <tr><td>판매자상품코드</td><td>상품코드</td><td>00124 (앞자리 0 유지)</td></tr>
+        <tr><td>옵션정보</td><td>옵션</td><td>블랙, FREE (쉼표 유지)</td></tr>
+        <tr><td>수량</td><td>수량</td><td>2</td></tr>
+      </tbody></table>`,
+    link: 'app.html?demo=fashion'
+  },
+  {
+    title: '오류 행 차단 및 유사 옵션 연결 제안',
+    tag: '오발주 방지',
+    body: `<table class="stage-tbl">
+      <thead><tr><th>행</th><th>감지된 문제</th><th>처리 방법</th></tr></thead>
+      <tbody>
+        <tr style="background:#FFF5F5"><td>2행</td><td>수량 "2개" (숫자 아님)</td><td>표에서 바로 2로 수정</td></tr>
+        <tr style="background:#F3F8FE"><td>5행</td><td>재고 미등록: 00124 / BLK-F</td><td>유사 재고 [블랙 / FREE] 연결</td></tr>
+      </tbody></table>`,
+    link: 'app.html?demo=fashion'
+  },
+  {
+    title: '거래처 국가별 발주문 자동 생성 (한·영·중·일)',
+    tag: '다국어 발주문',
+    body: `<div class="stage-msg">[中文 · 1688 / WeChat 발주 메시지 예시]
+Shenzhen Factory A 您好，本次采购订单如下（批次 PO-1214-AM）：
+- 货号 HD-001 / 规格 Black L : 5件
+合计：5件，请确认库存及发货时间，谢谢！</div>`,
+    link: 'app.html?demo=global&lang=en'
+  },
+  {
+    title: '오전 발주 확정 후 오후 누적 주문 증분 비교',
+    tag: '중복 발주 차단',
+    body: `<table class="stage-tbl">
+      <thead><tr><th>주문행ID</th><th>품목</th><th>구분</th><th>이번 발주</th></tr></thead>
+      <tbody>
+        <tr><td>SS-1001 ~ 1009</td><td>오전 확정분 9건</td><td>기존 (제외)</td><td>0장</td></tr>
+        <tr style="background:#F3F8FE"><td>SS-1010</td><td>도매A · 00124 블랙/FREE</td><td>신규 추가</td><td><strong>+2장</strong></td></tr>
+        <tr style="background:#F3F8FE"><td>SS-1011</td><td>도매B · PT-880 베이지/S</td><td>신규 추가</td><td><strong>+3장</strong></td></tr>
+      </tbody></table>`,
+    link: 'app.html?demo=fashion'
+  }
+];
+function setMod(i) {
+  const m = MODS[i];
+  document.querySelectorAll('.mod-btn').forEach((b, idx) => b.classList.toggle('on', idx === i));
+  document.getElementById('modStage').innerHTML = `
+    <div>
+      <div class="stage-head"><strong>${m.title}</strong><span>${m.tag}</span></div>
+      ${m.body}
+    </div>
+    <a class="btn primary sm" style="width:fit-content" href="${m.link}">작업실에서 직접 테스트하기</a>
+  `;
+}
+document.querySelectorAll('.mod-btn').forEach(b => b.onclick = () => setMod(+b.dataset.mod));
+setMod(0);
+
+// Code Window Tabs (Stripe Docs Style)
+const CW_SNIPPETS = {
+  cli: {
+    raw: `echo '{"batch":"2026-12-14-AM","orders":[["O1","도매A","00124","블랙/F","3"]],"stock":[["도매A","00124","블랙/F","1"]]}' | node agent-cli.mjs`,
+    html: `<span class="c-c"># Claude Code · Codex · Gemini CLI · n8n에서 1줄 실행</span>\n<span class="c-k">echo</span> <span class="c-s">'{\n  "batch": "2026-12-14-AM",\n  "orders": [["O1", "도매A", "00124", "블랙/F", "3"]],\n  "stock":  [["도매A", "00124", "블랙/F", "1"]]\n}'</span> | <span class="c-k">node</span> agent-cli.mjs`
+  },
+  api: {
+    raw: `const po = window.OrderfoldAPI.run({ batch: "2026-12-14-AM", orders, stock });`,
+    html: `<span class="c-c">// Playwright · MCP · 브라우저 자동화 에이전트</span>\n<span class="c-k">const</span> po = window.OrderfoldAPI.<span class="c-n">run</span>({\n  batch: <span class="c-s">"2026-12-14-AM"</span>,\n  orders: [[<span class="c-s">"O1"</span>, <span class="c-s">"도매A"</span>, <span class="c-s">"00124"</span>, <span class="c-s">"블랙/F"</span>, <span class="c-s">"3"</span>]],\n  stock:  [[<span class="c-s">"도매A"</span>, <span class="c-s">"00124"</span>, <span class="c-s">"블랙/F"</span>, <span class="c-s">"1"</span>]]\n});`
+  },
+  out: {
+    raw: `{"ok":true,"totals":{"ordered":3,"stockUsed":1,"netOrder":2},"suppliers":[{"supplier":"도매A","totalQty":2}]}`,
+    html: `{\n  <span class="c-k">"ok"</span>: <span class="c-n">true</span>,\n  <span class="c-k">"totals"</span>: { <span class="c-k">"ordered"</span>: <span class="c-n">3</span>, <span class="c-k">"stockUsed"</span>: <span class="c-n">1</span>, <span class="c-k">"netOrder"</span>: <span class="c-n">2</span> },\n  <span class="c-k">"suppliers"</span>: [{\n    <span class="c-k">"supplier"</span>: <span class="c-s">"도매A"</span>, <span class="c-k">"totalQty"</span>: <span class="c-n">2</span>,\n    <span class="c-k">"messages"</span>: { <span class="c-k">"ko"</span>: <span class="c-s">"도매A 발주 요청..."</span>, <span class="c-k">"en"</span>: <span class="c-s">"Hi..."</span>, <span class="c-k">"zh"</span>: <span class="c-s">"您好..."</span> }\n  }]\n}`
+  }
+};
+let activeCw = 'cli';
+function setCw(k) {
+  activeCw = k;
+  document.querySelectorAll('[data-cw]').forEach(b => b.classList.toggle('on', b.dataset.cw === k));
+  document.getElementById('cwBody').innerHTML = CW_SNIPPETS[k].html;
+}
+document.querySelectorAll('[data-cw]').forEach(b => b.onclick = () => setCw(b.dataset.cw));
+document.getElementById('btnCopyCode').onclick = async () => {
+  try { await navigator.clipboard.writeText(CW_SNIPPETS[activeCw].raw); document.getElementById('btnCopyCode').textContent = '복사됨'; setTimeout(() => { document.getElementById('btnCopyCode').textContent = '코드 복사'; }, 1500); } catch {}
+};
+setCw('cli');
+
+// Pricing toggle removed (100% Free core)
+
+const HERO_I18N = {
+  ko: { navSol:'기능', navNiche:'업종별 사례', navSec:'보안', navPrice:'요금제', navCta:'작업실 열기', badge:'브링케어 기술 기반 · 설치 없음 · 서버 업로드 없음', h1:'매일 1시간 걸리던 발주 정리,<br>엑셀 올리면 10초 만에 끝납니다.', lead:'스마트스토어·카페24·Shopify·Amazon 주문에서 창고 재고를 정확히 빼고, 거래처별 엑셀 발주서와 다국어 발주문, 오후 추가발주까지 브라우저에서 바로 정리하세요.', ctaMain:'무료로 바로 써보기', ctaSub:'B2B 맞춤 도입 문의', url:'app.html?demo=fashion&lang=ko' },
+  en: { navSol:'Features', navNiche:'Use Cases', navSec:'Security', navPrice:'Pricing', navCta:'Open Workspace', badge:'Zero-Server Global PO Engine · No Install · No Upload', h1:'Purchase order infrastructure<br>in 10 seconds.', lead:'Deduct available stock from Shopify, Amazon, WooCommerce, or SmartStore exports and generate supplier POs & multilingual messages locally in your browser.', ctaMain:'Try Free Now', ctaSub:'B2B Custom Setup', url:'app.html?demo=global&lang=en' },
+  ja: { navSol:'機能', navNiche:'業種別', navSec:'セキュリティ', navPrice:'料金', navCta:'アプリを開く', badge:'インストール不要 · 外部サーバー送信0%', h1:'毎日1時間の発注整理を、<br>Excelドロップで10秒に。', lead:'Shopify・Amazon・SmartStoreの注文Excelから在庫を自動引当し、仕入先別発注書・多言語メッセージ・午後追加発注までブラウザ内で完結します。', ctaMain:'無料で試す', ctaSub:'B2B導入相談', url:'app.html?demo=fashion&lang=ja' }
+};
+document.getElementById('langPick').onchange = e => {
+  const t = HERO_I18N[e.target.value] || HERO_I18N.ko;
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.dataset.i;
+    if (k === 'h1') el.innerHTML = t[k];
+    else if (t[k]) el.textContent = t[k];
+  });
+  document.getElementById('hdrCta').href = t.url;
+  document.getElementById('heroStart').href = t.url;
+};
+
+// Funnel Links Config (대표님 확정 후 아래 2줄만 입력하면 전체 사이트 즉시 연결)
+const FUNNEL_CONFIG = {
+  openChatUrl: '',      // 예: 'https://open.kakao.com/o/xxxxxxxx'
+  polarCheckoutUrl: 'https://buy.polar.sh/polar_cl_1lqsm0Z0mgYtGox1DBVZoUVizX9cumib5SwRE1KdhvY'
+};
+document.getElementById('btnJoinCommunity').onclick = e => {
+  if (FUNNEL_CONFIG.openChatUrl) {
+    e.currentTarget.href = FUNNEL_CONFIG.openChatUrl;
+    e.currentTarget.target = '_blank';
+  } else {
+    e.preventDefault();
+    openModal('셀러 AI 자동화 단톡방 / 무료 라이브 알림 신청');
+  }
+};
+document.getElementById('btnPolarBuy').onclick = e => {
+  if (FUNNEL_CONFIG.polarCheckoutUrl) {
+    e.currentTarget.href = FUNNEL_CONFIG.polarCheckoutUrl;
+    e.currentTarget.target = '_blank';
+  } else {
+    e.preventDefault();
+    openModal('AI 에이전트 · 자동화 프로 팩 ($19) 사전 구매 신청');
+  }
+};
+
+const modal = document.getElementById('consultModal');
+const openModal = (p) => { if (p) document.getElementById('fPlan').value = p; modal.showModal(); };
+document.getElementById('btnFootConsult').onclick = () => openModal('기업 맞춤 AI 발주 파이프라인 (50만원~)');
+document.getElementById('footModalLink').onclick = e => { e.preventDefault(); openModal('Pro 셀프'); };
+document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => openModal(b.dataset.pick));
+document.getElementById('btnGenInquiry').onclick = async () => {
+  const txt = [
+    '[Orderfold 도입 / Pro 신청]',
+    '- 희망 플랜: ' + document.getElementById('fPlan').value,
+    '- 업종 / 플랫폼: ' + (document.getElementById('fMall').value || '미입력'),
+    '- 일 주문/거래처 규모: ' + (document.getElementById('fVol').value || '미입력'),
+    '- 해결하고 싶은 문제: ' + (document.getElementById('fPain').value || '미입력')
+  ].join('\n');
+  const out = document.getElementById('inquiryOut');
+  out.textContent = txt; out.hidden = false;
+  try { await navigator.clipboard.writeText(txt); } catch {}
+};
+</script>
+</body>
+</html>

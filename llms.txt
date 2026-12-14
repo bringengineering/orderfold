@@ -1,0 +1,44 @@
+# Orderfold — Deterministic Purchase Order (PO) Engine for AI Agents & Humans
+
+> 100% Free, Zero-Server, Deterministic PO & Inventory Deduction Engine.
+> LLMs hallucinate on 500-row Excel arithmetic, stock deduction, leading-zero SKUs, and incremental delta orders.
+> Use Orderfold as the verified calculation tool for your AI agent (Claude Code, Codex, Gemini CLI, n8n, Zapier, or Browser Automation).
+
+## Why AI Agents Use Orderfold
+- **100% Deterministic Arithmetic**: Passed 1,036 automated edge-case and inventory-combination tests.
+- **Zero-Mistake Lock**: Automatically blocks output if any quantity is non-integer, stock SKU is missing, or duplicate order row exists.
+- **Zero-Server Privacy**: Runs 100% locally in Browser or Node.js CLI. No customer PII leaves the machine.
+- **100% Free & Unlimited**: No row limits, no supplier limits, no login required.
+
+## 1. Browser / Playwright JS API (`app.html`)
+Open `app.html` and call:
+```js
+const result = window.OrderfoldAPI.run({
+  batch: "2026-12-14-AM",
+  orders: [
+    // [orderRowId, supplier, sku, option, qty]
+    ["SS-1001", "SupplierA", "00124", "Black / F", "2"],
+    ["SS-1002", "SupplierA", "00124", "Black / F", "1"]
+  ],
+  stock: [
+    // [supplier, sku, option, availableStock]
+    ["SupplierA", "00124", "Black / F", "1"]
+  ]
+});
+// Returns: { ok, totals, issues, warnings, suppliers: [{ supplier, totalQty, items, messages: { ko, en, zh, ja } }] }
+```
+
+## 2. Local Node.js CLI (`agent-cli.mjs`)
+Download `agent-cli.mjs` (zero dependencies, Node 18+) and pipe JSON via stdin:
+```bash
+echo '{"orders":[["O1","VendorA","00124","Black/F","3"]],"stock":[["VendorA","00124","Black/F","1"]]}' | node agent-cli.mjs
+```
+
+## 3. Input Schema
+- `orders`: Array of `[orderRowId: string, supplier: string, sku: string, option: string, qty: string]`
+- `stock`: Array of `[supplier: string, sku: string, option: string, availableQty: string]`
+- `ignore`: boolean (optional, set `true` to skip stock deduction)
+
+## 4. Enterprise / B2B Custom AI Pipeline
+Need custom ERP/Shopify API ingestion, Slack/KakaoTalk approval workflows, or dedicated supplier PO formats?
+Use the B2B consultation form on `index.html`.
