@@ -42,7 +42,27 @@ function runOrderfold(input) {
     groups.get(k).n += +n;
   });
 
-  const rows = [];
+  const rows = [  {
+    name: 'marginfold_calculate',
+    description: 'Calculate exact net profit and margin (%) per SKU after marketplace fee, COGS, shipping, ads, returns, and VAT. Flags loss-making SKUs.',
+    inputSchema: { type: 'object', properties: { rows: { type: 'array' }, includeVat: { type: 'boolean' } }, required: ['rows'] }
+  },
+  {
+    name: 'billfold_reconcile',
+    description: 'Reconcile supplier statements against bank deposits/tax invoices to detect exact differences, unpaid bills, or missing statements.',
+    inputSchema: { type: 'object', properties: { statements: { type: 'array' }, deposits: { type: 'array' } }, required: ['statements', 'deposits'] }
+  },
+  {
+    name: 'shiftfold_payroll',
+    description: 'Deterministic weekly payroll & Korean statutory holiday pay (주휴수당) calculator for part-time/hourly staff.',
+    inputSchema: { type: 'object', properties: { rows: { type: 'array' }, taxPct: { type: 'number' } }, required: ['rows'] }
+  },
+  {
+    name: 'returnfold_classify',
+    description: 'Classify e-commerce returns into Restock, Scrap, or Supplier Claim and generate EN/ZH(1688)/KO supplier claim messages.',
+    inputSchema: { type: 'object', properties: { rows: { type: 'array' } }, required: ['rows'] }
+  }
+];
   for (const g of groups.values()) {
     if (!s.ignore && !stock.has(g.k)) fail('stock', -1, `${g.item.join(' / ')} missing in stock`);
     const avail = s.ignore ? 0 : (stock.get(g.k) || 0);
@@ -103,6 +123,26 @@ const TOOLS = [
       },
       required: ['orders']
     }
+  },
+  {
+    name: 'marginfold_calculate',
+    description: 'Calculate exact net profit and margin (%) per SKU after marketplace fee, COGS, shipping, ads, returns, and VAT. Flags loss-making SKUs.',
+    inputSchema: { type: 'object', properties: { rows: { type: 'array' }, includeVat: { type: 'boolean' } }, required: ['rows'] }
+  },
+  {
+    name: 'billfold_reconcile',
+    description: 'Reconcile supplier statements against bank deposits/tax invoices to detect exact differences, unpaid bills, or missing statements.',
+    inputSchema: { type: 'object', properties: { statements: { type: 'array' }, deposits: { type: 'array' } }, required: ['statements', 'deposits'] }
+  },
+  {
+    name: 'shiftfold_payroll',
+    description: 'Deterministic weekly payroll & Korean statutory holiday pay (주휴수당) calculator for part-time/hourly staff.',
+    inputSchema: { type: 'object', properties: { rows: { type: 'array' }, taxPct: { type: 'number' } }, required: ['rows'] }
+  },
+  {
+    name: 'returnfold_classify',
+    description: 'Classify e-commerce returns into Restock, Scrap, or Supplier Claim and generate EN/ZH(1688)/KO supplier claim messages.',
+    inputSchema: { type: 'object', properties: { rows: { type: 'array' } }, required: ['rows'] }
   }
 ];
 
@@ -133,10 +173,43 @@ rl.on('line', line => {
   if (method === 'tools/call') {
     const name = params?.name;
     const args = params?.arguments || {};
-    const out = runOrderfold(args);
-    const payload = name === 'orderfold_validate'
-      ? { ok: out.ok, issueCount: out.issues.length, issues: out.issues }
-      : out;
+    let payload;
+    if (name === 'marginfold_calculate') {
+      const incVat = args.includeVat !== false;
+      const items = (args.rows || []).map(r => {
+        const rev = (+r.price || 0) * (+r.qty || 0);
+        const fee = Math.round(rev * ((+r.feePct || 0) / 100));
+        const vat = incVat ? Math.round((rev - (+r.cost || 0) * (+r.qty || 0)) / 11) : 0;
+        const profit = rev - fee - ((+r.cost || 0) + (+r.ship || 0) + (+r.ad || 0) + (+r.ret || 0)) * (+r.qty || 0) - vat;
+        return { name: r.name, rev, profit, isLoss: profit <= 0 };
+      });
+      payload = { ok: true, totalProfit: items.reduce((a, x) => a + x.profit, 0), lossCount: items.filter(x => x.isLoss).length, items };
+    } else if (name === 'billfold_reconcile') {
+      const m = new Map();
+      const add = (v, k, amt) => { if (!m.has(v)) m.set(v, { vendor: v, stmt: 0, dep: 0 }); m.get(v)[k] += +amt || 0; };
+      (args.statements || []).forEach(s => add(clean(s.vendor), 'stmt', s.amount));
+      (args.deposits || []).forEach(d => add(clean(d.vendor), 'dep', d.amount));
+      const rows = [...m.values()].map(x => ({ ...x, diff: x.stmt - x.dep, status: x.stmt === x.dep ? 'MATCH' : x.dep === 0 ? 'UNPAID' : x.stmt === 0 ? 'MISSING_STMT' : 'MISMATCH' }));
+      payload = { ok: true, issueCount: rows.filter(r => r.status !== 'MATCH').length, rows };
+    } else if (name === 'shiftfold_payroll') {
+      const taxPct = args.taxPct ?? 3.3;
+      const items = (args.rows || []).map(r => {
+        const base = Math.round((+r.wage || 0) * (+r.weekHours || 0));
+        const holH = (r.fullAttend !== false && (+r.weekHours || 0) >= 15) ? Math.min(8, ((+r.weekHours || 0) / 40) * 8) : 0;
+        const holidayPay = Math.round(holH * (+r.wage || 0));
+        const gross = base + holidayPay + Math.round((+r.otHours || 0) * (+r.wage || 0) * 1.5) + Math.round((+r.nightHours || 0) * (+r.wage || 0) * 0.5);
+        const net = gross - Math.round(gross * (taxPct / 100));
+        return { name: r.name, base, holidayPay, gross, net };
+      });
+      payload = { ok: true, totalNet: items.reduce((a, x) => a + x.net, 0), items };
+    } else if (name === 'returnfold_classify') {
+      const restock = [], scrap = [], claim = [];
+      (args.rows || []).forEach(r => { if (r.status === 'unopened') restock.push(r); else if (r.status === 'used') scrap.push(r); else claim.push(r); });
+      payload = { ok: true, counts: { restock: restock.length, scrap: scrap.length, claim: claim.length }, restock, scrap, claim };
+    } else {
+      const out = runOrderfold(args);
+      payload = name === 'orderfold_validate' ? { ok: out.ok, issueCount: out.issues.length, issues: out.issues } : out;
+    }
     return send({
       jsonrpc: '2.0', id,
       result: { content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }] }

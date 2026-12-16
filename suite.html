@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orderfold Suite — 5-in-1 무료 비즈니스 자동화 작업실</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* ==========================================================================
+   Orderfold Design System v1.0 (Stripe Original Palette · Single Source)
+   Shared by both index.html (Landing) and app.html (Workspace)
+   ========================================================================== */
+:root{
+  /* 1. Brand & Accent (Unified Coral-Red from Hero Mesh) */
+  --of-accent:#E62E3D;
+  --of-accent-hover:#C81E2D;
+  --of-accent-soft:#FFF1F2;
+  --of-cyan:#FF6B74;
+  --of-mesh:linear-gradient(125deg,#a960ee 0%,#ff333d 35%,#90e0ff 70%,#ffcb57 100%);
+
+  /* 2. Surfaces & Borders (Zero blue cast — Neutral Warm Charcoal & White) */
+  --of-bg:#FAFAFA;
+  --of-surface:#FFFFFF;
+  --of-surface-subtle:#F7F7F8;
+  --of-dark:#141214;
+  --of-dark-elevated:#221E22;
+  --of-line:#EAEAEA;
+  --of-line-strong:#D4D4D8;
+
+  /* 3. Ink / Typography */
+  --of-ink:#141416;
+  --of-ink-sub:#52525B;
+  --of-ink-muted:#71717A;
+
+  /* 4. Semantic Status */
+  --of-ok-bg:#ECFDF5;
+  --of-ok-ink:#047857;
+  --of-warn-bg:#FFF7ED;
+  --of-warn-ink:#9A3412;
+  --of-err-bg:#FEF2F2;
+  --of-err-ink:#B91C1C;
+
+  /* 5. Geometry & Elevation */
+  --of-radius-sm:6px;
+  --of-radius-md:8px;
+  --of-radius-lg:14px;
+  --of-shadow-sm:0 1px 3px rgba(10,37,64,.05);
+  --of-shadow-md:0 10px 30px rgba(10,37,64,.07);
+  --of-shadow-lg:0 28px 64px rgba(10,37,64,.22),0 2px 6px rgba(10,37,64,.08);
+
+  /* 6. Font Stack */
+  --of-font:"Pretendard Variable","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --of-mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--of-bg);color:var(--of-ink);
+  font-family:var(--of-font);font-size:14.5px;line-height:1.65;
+  letter-spacing:-0.015em;word-break:keep-all;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+
+/* Unified 3-Tier Button System (Exact same across Landing & App) */
+.of-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 16px;border-radius:var(--of-radius-md);
+  font-weight:600;font-size:13.5px;line-height:1.2;
+  border:1px solid transparent;cursor:pointer;
+  transition:background .14s,border-color .14s,color .14s,box-shadow .14s;
+  white-space:nowrap;
+}
+.of-btn:disabled{opacity:.45;cursor:not-allowed}
+.of-btn-primary{background:var(--of-accent);color:#fff;border-color:var(--of-accent)}
+.of-btn-primary:hover:not(:disabled){background:var(--of-accent-hover);border-color:var(--of-accent-hover)}
+.of-btn-secondary{background:var(--of-surface);color:var(--of-ink);border-color:var(--of-line-strong);box-shadow:var(--of-shadow-sm)}
+.of-btn-secondary:hover:not(:disabled){border-color:var(--of-accent);color:var(--of-accent)}
+.of-btn-dark{background:var(--of-dark);color:#fff;border-color:var(--of-dark)}
+.of-btn-dark:hover:not(:disabled){background:var(--of-dark-elevated)}
+.of-btn-ghost{background:transparent;color:var(--of-ink-sub);border-color:transparent}
+.of-btn-ghost:hover:not(:disabled){background:rgba(10,37,64,.05);color:var(--of-ink)}
+.of-btn-sm{padding:6px 12px;font-size:12.5px;border-radius:var(--of-radius-sm)}
+.of-btn-lg{padding:12px 22px;font-size:14.5px}
+
+/* Unified Card & Surface */
+.of-card{background:var(--of-surface);border:1px solid var(--of-line);border-radius:var(--of-radius-lg);box-shadow:var(--of-shadow-sm)}
+
+/* Unified Brand Mark */
+.of-logo{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-0.03em}
+.of-logo-mark{width:26px;height:26px;border-radius:7px;background:var(--of-accent);display:grid;place-items:center;flex-shrink:0}
+
+/* Unified Pill / Tag */
+.of-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:var(--of-radius-sm);font-size:11.5px;font-weight:600;background:var(--of-accent-soft);color:var(--of-accent)}
+.of-badge.ok{background:var(--of-ok-bg);color:var(--of-ok-ink)}
+.of-badge.warn{background:var(--of-warn-bg);color:var(--of-warn-ink)}
+
+/* Unified Segment Control */
+.of-seg{display:inline-flex;align-items:center;background:#EEF3F8;padding:3px;border-radius:var(--of-radius-md);gap:2px}
+.of-seg button{border:none;background:transparent;color:var(--of-ink-sub);padding:5px 11px;border-radius:var(--of-radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;transition:.12s}
+.of-seg button:hover{color:var(--of-ink)}
+.of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
+
+.stripe-bar{height:3px;width:100%;background:var(--of-mesh)}
+.topbar{background:var(--of-surface);border-bottom:1px solid var(--of-line);padding:12px 24px;position:sticky;top:0;z-index:20}
+.topbar-inner{width:min(1180px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.wrap{width:min(1180px,94%);margin:24px auto 56px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.between{justify-content:space-between}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--of-surface);border:1px solid var(--of-line);border-radius:var(--of-radius-lg);overflow:hidden;margin-bottom:20px;box-shadow:var(--of-shadow-sm)}
+.kpi{padding:18px 22px;border-right:1px solid var(--of-line)}
+.kpi:last-child{border-right:none}
+.kpi span{display:block;font-size:12px;color:var(--of-ink-muted);font-weight:600}
+.kpi b{display:block;font-size:24px;font-weight:700;line-height:1.25;margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-0.025em}
+.kpi small{color:var(--of-ink-muted);font-size:12px}
+.kpi.accent{background:var(--of-accent-soft)}
+.kpi.accent b{color:var(--of-accent)}
+.card{background:var(--of-surface);border:1px solid var(--of-line);border-radius:var(--of-radius-lg);padding:24px;margin-bottom:16px;box-shadow:var(--of-shadow-sm)}
+h2{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-0.02em}
+h3{margin:0 0 8px;font-size:15px;font-weight:700}
+h4{margin:0 0 8px;font-size:13.5px;color:var(--of-accent);font-weight:700}
+.hint{color:var(--of-ink-sub);font-size:13px;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:var(--of-radius-md);font-weight:600;font-size:13px;border:1px solid var(--of-line-strong);background:var(--of-surface);color:var(--of-ink);cursor:pointer;transition:.14s;box-shadow:var(--of-shadow-sm)}
+.btn:hover{border-color:var(--of-accent);color:var(--of-accent)}
+.btn.primary{background:var(--of-accent);color:#fff;border-color:var(--of-accent);box-shadow:none}
+.btn.primary:hover{background:var(--of-accent-hover);color:#fff}
+.btn.ghost{background:var(--of-surface-subtle);color:var(--of-ink-sub);border-color:var(--of-line);box-shadow:none}
+.btn.small{padding:6px 11px;font-size:12.5px;border-radius:var(--of-radius-sm)}
+.inline-select{font-size:12.5px;font-weight:600;color:var(--of-ink-sub);display:inline-flex;align-items:center;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subbox{background:var(--of-surface-subtle);border:1px solid var(--of-line);border-radius:10px;padding:14px}
+.table-wrap{overflow:auto;max-height:420px;border:1px solid var(--of-line);border-radius:var(--of-radius-md)}
+.table-wrap.mini{max-height:220px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid #EEF2F7;text-align:left}
+th{background:var(--of-surface-subtle);color:var(--of-ink-muted);position:sticky;top:0;font-weight:600;font-size:12px}
+tr.err td{background:var(--of-err-bg)}
+td input,td select{border:1px solid transparent;background:transparent;padding:5px 6px;border-radius:6px;font-size:13px;color:var(--of-ink)}
+td input:focus,td select:focus{background:#fff;border-color:var(--of-accent);outline:none}
+.pill{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11.5px;font-weight:600;background:#EEF3F8;color:var(--of-ink-sub)}
+.pill.ok{background:var(--of-ok-bg);color:var(--of-ok-ink)}
+.pill.warn{background:var(--of-warn-bg);color:var(--of-warn-ink)}
+.vendor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.vendor-card{border:1px solid var(--of-line);border-radius:12px;padding:16px;background:var(--of-surface)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--of-dark);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;font-size:13px;z-index:99}
+#toast:empty{display:none}
+footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;border-top:1px solid var(--of-line);background:var(--of-surface)}
+@media(max-width:780px){.kpi-strip{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="stripe-bar"></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="row" style="gap:14px">
+      <a class="of-logo" href="index.html">
+        <span class="of-logo-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2" fill="#FFFFFF"/>
+            <rect x="13" y="3" width="8" height="8" rx="2" fill="#FFA4AC"/>
+            <rect x="3" y="13" width="8" height="8" rx="2" fill="#FFA4AC"/>
+            <rect x="13" y="13" width="8" height="8" rx="2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        Orderfold Suite
+      </a>
+      <div class="of-seg" aria-label="5-in-1 도구 전환">
+        <a href="app.html" style="padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--of-ink-sub)">1. 발주·재고</a>
+        <button data-tool="margin">2. 순마진·정산</button>
+        <button data-tool="bill">3. 명세서 대조</button>
+        <button data-tool="shift">4. 급여·주휴수당</button>
+        <button data-tool="return">5. 반품·클레임</button>
+      </div>
+    </div>
+    <div class="row">
+      <a class="btn ghost small" href="Orderfold-AI-Guide.pdf" download>무료 가이드 PDF</a>
+      <a class="btn primary small" href="index.html#pricing">Pro 팩 ($19)</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="suiteView"></main>
+
+<footer>
+  Orderfold Suite v7.0 (5-in-1) · 모든 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 계산됩니다. · <a href="index.html" style="color:var(--of-accent);font-weight:600">메인으로</a>
+</footer>
+
+<div id="toast" role="status"></div>
+<script>'use strict';
+
+// ============================================================
+// Orderfold Suite v7.0 — 4 Additional Deterministic Engines
+// 1. Marginfold (순마진·정산 검산)
+// 2. Billfold   (거래명세서↔입금 대조)
+// 3. Shiftfold  (급여·주휴수당 검산)
+// 4. Returnfold (반품·클레임 분류 + 3개국어 메시지)
+// 100% Client-Side · Zero-Server · Shared Design System
+// ============================================================
+
+const $ = id => document.getElementById(id);
+const E = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const won = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
+const numVal = v => { const n = Number(String(v ?? '').replace(/[,원%\s]/g, '')); return Number.isFinite(n) ? n : 0; };
+
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg;
+  clearTimeout(toast._t); toast._t = setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+function downloadCsv(filename, rows) {
+  const esc = v => '"' + String(v ?? '').replaceAll('"', '""') + '"';
+  const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n') + '\r\n';
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(`${label} 복사 완료`); }
+  catch { prompt('아래 내용을 복사하세요:', text); }
+}
+
+// ============================================================
+// 1. MARGINFOLD ENGINE (쇼핑몰 순마진·정산 검산기)
+// ============================================================
+let marginRows = [
+  { name: '울 블렌드 가디건 (블랙/F)', price: 49000, qty: 24, feePct: 11, cost: 19000, ship: 3000, ad: 4500, ret: 1200 },
+  { name: '오버핏 자켓 (네이비/L)', price: 79000, qty: 12, feePct: 12.5, cost: 34000, ship: 3000, ad: 8000, ret: 2000 },
+  { name: '기획 특가 티셔츠 (화이트)', price: 15900, qty: 40, feePct: 11, cost: 8500, ship: 3000, ad: 3800, ret: 1500 },
+  { name: '캐시미어 니트 (크림/F)', price: 64000, qty: 15, feePct: 10.8, cost: 26000, ship: 3000, ad: 5000, ret: 1000 }
+];
+let marginVat = true;
+
+function calcMargin(rows, includeVat = true) {
+  let totRev = 0, totCost = 0, totProfit = 0, lossCount = 0;
+  const items = rows.map(r => {
+    const rev = r.price * r.qty;
+    const fee = Math.round(rev * (r.feePct / 100));
+    const vat = includeVat ? Math.round((rev - r.cost * r.qty) / 11) : 0;
+    const unitCost = (r.cost + r.ship + r.ad + r.ret) * r.qty;
+    const profit = rev - fee - unitCost - vat;
+    const pct = rev > 0 ? +(profit / rev * 100).toFixed(1) : 0;
+    totRev += rev; totCost += fee + unitCost + vat; totProfit += profit;
+    if (profit <= 0) lossCount++;
+    return { ...r, rev, fee, vat, profit, pct, isLoss: profit <= 0 };
+  });
+  const avgPct = totRev > 0 ? +(totProfit / totRev * 100).toFixed(1) : 0;
+  return { items, totRev, totCost, totProfit, avgPct, lossCount };
+}
+
+// ============================================================
+// 2. BILLFOLD ENGINE (거래명세서 ↔ 입금·세금계산서 대조기)
+// ============================================================
+let billStatements = [
+  { vendor: '도매A(디오트)', date: '2026-12-10', amount: 1450000 },
+  { vendor: '도매B(APM)', date: '2026-12-11', amount: 980000 },
+  { vendor: '도매C(청평화)', date: '2026-12-12', amount: 620000 },
+  { vendor: '대한볼트', date: '2026-12-13', amount: 430000 }
+];
+let billDeposits = [
+  { vendor: '도매A(디오트)', date: '2026-12-10', amount: 1450000 },
+  { vendor: '도매B(APM)', date: '2026-12-11', amount: 930000 },
+  { vendor: '성진실리콘', date: '2026-12-13', amount: 280000 }
+];
+
+function reconcileBills(statements, deposits) {
+  const byVendor = new Map();
+  const add = (v, k, amt) => {
+    if (!byVendor.has(v)) byVendor.set(v, { vendor: v, stmt: 0, dep: 0 });
+    byVendor.get(v)[k] += Number(amt) || 0;
+  };
+  statements.forEach(s => add(s.vendor.trim(), 'stmt', s.amount));
+  deposits.forEach(d => add(d.vendor.trim(), 'dep', d.amount));
+
+  const rows = [...byVendor.values()].map(x => {
+    const diff = x.stmt - x.dep;
+    let status = '일치';
+    if (x.stmt > 0 && x.dep === 0) status = '미입금';
+    else if (x.stmt === 0 && x.dep > 0) status = '명세서 누락';
+    else if (diff !== 0) status = '금액 불일치';
+    return { ...x, diff, status };
+  });
+  return {
+    rows,
+    matched: rows.filter(r => r.status === '일치').length,
+    issues: rows.filter(r => r.status !== '일치').length,
+    totalDiff: rows.reduce((a, r) => a + Math.abs(r.diff), 0)
+  };
+}
+
+// ============================================================
+// 3. SHIFTFOLD ENGINE (알바·직원 급여·주휴수당 검산기)
+// ============================================================
+let shiftRows = [
+  { name: '직원 P-01', wage: 10320, weekHours: 25, otHours: 2, nightHours: 0, fullAttend: true },
+  { name: '직원 P-02', wage: 11000, weekHours: 40, otHours: 4, nightHours: 2, fullAttend: true },
+  { name: '직원 P-03', wage: 10320, weekHours: 12, otHours: 0, nightHours: 0, fullAttend: true }
+];
+let shiftTaxRate = 3.3; // 0 | 3.3 | 9.4
+
+function calcPayroll(rows, taxPct = 3.3) {
+  let totGross = 0, totNet = 0, totHoliday = 0;
+  const items = rows.map(r => {
+    const base = Math.round(r.wage * r.weekHours);
+    const holidayHours = (r.fullAttend && r.weekHours >= 15) ? Math.min(8, (r.weekHours / 40) * 8) : 0;
+    const holidayPay = Math.round(holidayHours * r.wage);
+    const otPay = Math.round(r.otHours * r.wage * 1.5);
+    const nightPay = Math.round(r.nightHours * r.wage * 0.5);
+    const gross = base + holidayPay + otPay + nightPay;
+    const tax = Math.round(gross * (taxPct / 100));
+    const net = gross - tax;
+    totGross += gross; totNet += net; totHoliday += holidayPay;
+    return { ...r, base, holidayHours: +holidayHours.toFixed(2), holidayPay, otPay, nightPay, gross, tax, net };
+  });
+  return { items, totGross, totNet, totHoliday };
+}
+
+// ============================================================
+// 4. RETURNFOLD ENGINE (해외 Shopify·Amazon 반품·클레임 분류기)
+// ============================================================
+let returnRows = [
+  { orderId: '#SH-8801', supplier: 'Shenzhen Factory A', sku: '00124', option: 'Black / L', qty: 2, status: 'defective', note: '지퍼 불량' },
+  { orderId: '#SH-8802', supplier: 'Shenzhen Factory A', sku: '00124', option: 'Black / L', qty: 1, status: 'wrong_item', note: '사이즈 오배송' },
+  { orderId: '#SH-8803', supplier: 'Seoul Studio B', sku: 'CAP-09', option: 'Navy / OS', qty: 3, status: 'unopened', note: '단순 변심 미개봉' },
+  { orderId: '#SH-8804', supplier: 'Tokyo Craft C', sku: 'BAG-12', option: 'Olive', qty: 1, status: 'used', note: '착용 흔적 오염' }
+];
+let returnLang = 'en';
+
+function classifyReturns(rows) {
+  const restock = [], scrap = [], claim = [];
+  rows.forEach(r => {
+    if (r.status === 'unopened') restock.push(r);
+    else if (r.status === 'used') scrap.push(r);
+    else claim.push(r);
+  });
+  const bySupplier = new Map();
+  claim.forEach(r => {
+    if (!bySupplier.has(r.supplier)) bySupplier.set(r.supplier, []);
+    bySupplier.get(r.supplier).push(r);
+  });
+  const claimsBySupplier = [...bySupplier.entries()].map(([supplier, items]) => {
+    const total = items.reduce((a, x) => a + Number(x.qty), 0);
+    const en = `Hi ${supplier},\nWe received ${total} defective/wrong-item return(s) requiring refund/replacement:\n` +
+      items.map(x => `- ${x.sku} (${x.option}) x${x.qty} [${x.status}: ${x.note}] (Order ${x.orderId})`).join('\n') +
+      `\nPlease confirm credit note or replacement schedule. Thank you.`;
+    const zh = `${supplier} 您好，本次收到 ${total} 件不良/错发退货，需申请退款或补发：\n` +
+      items.map(x => `- 货号 ${x.sku} (${x.option}) x${x.qty} [${x.note}] (订单 ${x.orderId})`).join('\n') +
+      `\n请确认处理方案，谢谢！`;
+    const ko = `${supplier} 담당자님, 불량/오배송 반품 ${total}건 환불·교환 요청드립니다:\n` +
+      items.map(x => `- ${x.sku} (${x.option}) ${x.qty}개 [${x.note}] (주문 ${x.orderId})`).join('\n') +
+      `\n확인 부탁드립니다.`;
+    return { supplier, total, items, messages: { en, zh, ko } };
+  });
+  return { restock, scrap, claim, claimsBySupplier };
+}
+
+// ============================================================
+// Global Deterministic API for AI Agents (Playwright / MCP)
+// ============================================================
+window.OrderfoldSuiteAPI = {
+  version: '7.0-suite',
+  margin: (rows, vat = true) => calcMargin(rows, vat),
+  bill: (statements, deposits) => reconcileBills(statements, deposits),
+  shift: (rows, taxPct = 3.3) => calcPayroll(rows, taxPct),
+  returns: (rows) => classifyReturns(rows)
+};
+
+// ============================================================
+// UI Router & Renderers
+// ============================================================
+let currentTool = 'margin'; // margin | bill | shift | return
+
+function setTool(t) {
+  currentTool = ['margin', 'bill', 'shift', 'return'].includes(t) ? t : 'margin';
+  if (location.hash !== '#' + currentTool) history.replaceState(null, '', '#' + currentTool);
+  document.querySelectorAll('[data-tool]').forEach(el => el.classList.toggle('on', el.dataset.tool === currentTool));
+  render();
+}
+
+function render() {
+  const root = $('suiteView');
+  if (currentTool === 'margin') renderMargin(root);
+  else if (currentTool === 'bill') renderBill(root);
+  else if (currentTool === 'shift') renderShift(root);
+  else renderReturn(root);
+}
+
+function renderMargin(root) {
+  const res = calcMargin(marginRows, marginVat);
+  root.innerHTML = `
+    <section class="kpi-strip">
+      <div class="kpi"><span>총 매출액</span><b>${won(res.totRev)}</b><small>${res.items.length}개 상품</small></div>
+      <div class="kpi"><span>총 비용 (수수료·원가·광고·VAT)</span><b>${won(res.totCost)}</b><small>${marginVat ? '부가세 포함' : '부가세 제외'}</small></div>
+      <div class="kpi accent"><span>최종 순이익</span><b>${won(res.totProfit)}</b><small>평균 순마진 ${res.avgPct}%</small></div>
+      <div class="kpi"><span>적자 경고 상품</span><b style="color:${res.lossCount ? '#B91C1C' : '#047857'}">${res.lossCount}개</b><small>${res.lossCount ? '가격·광고비 조정 필요' : '전 품목 흑자'}</small></div>
+    </section>
+    <div class="card">
+      <div class="row between" style="margin-bottom:14px">
+        <div><h2>Marginfold · 쇼핑몰 순마진 · 정산 검산기</h2><p class="hint">판매가·수수료·원가·택배비·광고비·반품비를 넣으면 진짜 순이익을 계산하고 적자 상품을 빨간 줄로 즉시 경고합니다.</p></div>
+        <div class="row">
+          <label class="inline-select"><input type="checkbox" id="chkVat" ${marginVat ? 'checked' : ''}> 부가세(10%) 반영</label>
+          <button class="btn ghost small" id="btnAddMargin">+ 상품 추가</button>
+          <button class="btn primary small" id="btnDlMargin">정산표 CSV 받기</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>상품명</th><th>판매가</th><th>수량</th><th>수수료%</th><th>원가</th><th>택배비</th><th>광고비/개</th><th>반품충당/개</th><th>순이익</th><th>마진율</th></tr></thead>
+          <tbody>
+            ${res.items.map((r, i) => `
+              <tr class="${r.isLoss ? 'err' : ''}">
+                <td><input data-mi="${i}" data-mk="name" value="${E(r.name)}" style="min-width:170px"></td>
+                <td><input data-mi="${i}" data-mk="price" value="${r.price}" style="width:76px"></td>
+                <td><input data-mi="${i}" data-mk="qty" value="${r.qty}" style="width:52px"></td>
+                <td><input data-mi="${i}" data-mk="feePct" value="${r.feePct}" style="width:56px"></td>
+                <td><input data-mi="${i}" data-mk="cost" value="${r.cost}" style="width:76px"></td>
+                <td><input data-mi="${i}" data-mk="ship" value="${r.ship}" style="width:66px"></td>
+                <td><input data-mi="${i}" data-mk="ad" value="${r.ad}" style="width:66px"></td>
+                <td><input data-mi="${i}" data-mk="ret" value="${r.ret}" style="width:66px"></td>
+                <td><strong style="color:${r.isLoss ? '#B91C1C' : '#047857'}">${won(r.profit)}</strong></td>
+                <td><span class="pill ${r.isLoss ? 'warn' : 'ok'}">${r.pct}% ${r.isLoss ? '적자' : ''}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  $('chkVat').onchange = e => { marginVat = e.target.checked; render(); };
+  $('btnAddMargin').onclick = () => { marginRows.push({ name: '신규 상품', price: 39000, qty: 10, feePct: 11, cost: 15000, ship: 3000, ad: 3000, ret: 500 }); render(); };
+  $('btnDlMargin').onclick = () => {
+    downloadCsv('Marginfold_Report.csv', [
+      ['상품명', '매출', '수수료', '부가세', '순이익', '마진율(%)'],
+      ...res.items.map(r => [r.name, r.rev, r.fee, r.vat, r.profit, r.pct])
+    ]);
+    toast('순마진 정산표 CSV를 저장했습니다.');
+  };
+  root.querySelectorAll('input[data-mi]').forEach(inp => inp.onchange = e => {
+    const i = +inp.dataset.mi, k = inp.dataset.mk;
+    marginRows[i][k] = k === 'name' ? e.target.value : numVal(e.target.value);
+    render();
+  });
+}
+
+function renderBill(root) {
+  const res = reconcileBills(billStatements, billDeposits);
+  root.innerHTML = `
+    <section class="kpi-strip">
+      <div class="kpi"><span>대조 거래처</span><b>${res.rows.length}곳</b><small>명세서 ${billStatements.length}건 · 입금 ${billDeposits.length}건</small></div>
+      <div class="kpi"><span>완전 일치</span><b style="color:#047857">${res.matched}곳</b><small>오차 0원</small></div>
+      <div class="kpi accent"><span>확인 필요 (오차·미입금)</span><b>${res.issues}곳</b><small>불일치 자동 탐지</small></div>
+      <div class="kpi"><span>총 차액 합계</span><b>${won(res.totalDiff)}</b><small>절대값 기준</small></div>
+    </section>
+    <div class="card">
+      <div class="row between" style="margin-bottom:14px">
+        <div><h2>Billfold · 거래명세서 ↔ 입금·세금계산서 자동 대조기</h2><p class="hint">명세서 금액과 실제 입금 내역을 1초 만에 대조해 미입금·과오납·명세서 누락을 정확히 잡아냅니다.</p></div>
+        <button class="btn primary small" id="btnDlBill">대조 리포트 CSV 받기</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>거래처</th><th>명세서 합계</th><th>입금·계산서 합계</th><th>차액</th><th>판정</th><th>확인 요청 문구</th></tr></thead>
+          <tbody>
+            ${res.rows.map((r, i) => `
+              <tr class="${r.status !== '일치' ? 'err' : ''}">
+                <td><strong>${E(r.vendor)}</strong></td>
+                <td>${won(r.stmt)}</td>
+                <td>${won(r.dep)}</td>
+                <td><strong>${r.diff === 0 ? '0원' : (r.diff > 0 ? '+' : '') + won(r.diff)}</strong></td>
+                <td><span class="pill ${r.status === '일치' ? 'ok' : 'warn'}">${E(r.status)}</span></td>
+                <td>${r.status !== '일치' ? `<button class="btn small ghost" data-bcopy="${i}">확인 카톡 복사</button>` : '<span class="hint">완료</span>'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="subbox">
+          <div class="row between"><h4>거래명세서 내역</h4><button class="btn small ghost" id="btnAddStmt">+ 행 추가</button></div>
+          <div class="table-wrap mini"><table><thead><tr><th>거래처</th><th>일자</th><th>금액</th></tr></thead>
+            <tbody>${billStatements.map((s, i) => `<tr><td><input data-bs="${i}" data-k="vendor" value="${E(s.vendor)}"></td><td><input data-bs="${i}" data-k="date" value="${E(s.date)}"></td><td><input data-bs="${i}" data-k="amount" value="${s.amount}"></td></tr>`).join('')}</tbody></table></div>
+        </div>
+        <div class="subbox">
+          <div class="row between"><h4>입금 · 세금계산서 내역</h4><button class="btn small ghost" id="btnAddDep">+ 행 추가</button></div>
+          <div class="table-wrap mini"><table><thead><tr><th>거래처</th><th>일자</th><th>금액</th></tr></thead>
+            <tbody>${billDeposits.map((d, i) => `<tr><td><input data-bd="${i}" data-k="vendor" value="${E(d.vendor)}"></td><td><input data-bd="${i}" data-k="date" value="${E(d.date)}"></td><td><input data-bd="${i}" data-k="amount" value="${d.amount}"></td></tr>`).join('')}</tbody></table></div>
+        </div>
+      </div>
+    </div>
+  `;
+  $('btnDlBill').onclick = () => {
+    downloadCsv('Billfold_Reconcile.csv', [['거래처', '명세서', '입금', '차액', '상태'], ...res.rows.map(r => [r.vendor, r.stmt, r.dep, r.diff, r.status])]);
+    toast('대조 리포트 CSV를 저장했습니다.');
+  };
+  $('btnAddStmt').onclick = () => { billStatements.push({ vendor: '신규거래처', date: '2026-12-16', amount: 100000 }); render(); };
+  $('btnAddDep').onclick = () => { billDeposits.push({ vendor: '신규거래처', date: '2026-12-16', amount: 100000 }); render(); };
+  root.querySelectorAll('[data-bcopy]').forEach(b => b.onclick = () => {
+    const r = res.rows[+b.dataset.bcopy];
+    copyText(`[정산 확인 요청] ${r.vendor} 담당자님, 이번 달 명세서 합계(${won(r.stmt)})와 입금/계산서 내역(${won(r.dep)}) 간 ${won(Math.abs(r.diff))} 차이(${r.status})가 확인되어 대조 부탁드립니다.`, r.vendor + ' 확인 문구');
+  });
+  root.querySelectorAll('input[data-bs]').forEach(inp => inp.onchange = e => {
+    const i = +inp.dataset.bs, k = inp.dataset.k;
+    billStatements[i][k] = k === 'amount' ? numVal(e.target.value) : e.target.value.trim(); render();
+  });
+  root.querySelectorAll('input[data-bd]').forEach(inp => inp.onchange = e => {
+    const i = +inp.dataset.bd, k = inp.dataset.k;
+    billDeposits[i][k] = k === 'amount' ? numVal(e.target.value) : e.target.value.trim(); render();
+  });
+}
+
+function renderShift(root) {
+  const res = calcPayroll(shiftRows, shiftTaxRate);
+  root.innerHTML = `
+    <section class="kpi-strip">
+      <div class="kpi"><span>대상 인원</span><b>${res.items.length}명</b><small>주간 급여 기준</small></div>
+      <div class="kpi"><span>주휴수당 합계</span><b>${won(res.totHoliday)}</b><small>주 15h 이상 개근 자동 적용</small></div>
+      <div class="kpi accent"><span>실지급액 합계</span><b>${won(res.totNet)}</b><small>공제율 ${shiftTaxRate}% 적용</small></div>
+      <div class="kpi"><span>세전 총액</span><b>${won(res.totGross)}</b><small>기본+주휴+연장+야간</small></div>
+    </section>
+    <div class="card">
+      <div class="row between" style="margin-bottom:14px">
+        <div><h2>Shiftfold · 알바·직원 급여 · 주휴수당 검산기</h2><p class="hint">주간 근무·연장·야간시간을 넣으면 주휴수당과 가산수당을 정확히 계산하고 카톡 급여명세서를 1초 복사합니다. (법률 자문이 아닌 계산 보조 도구)</p></div>
+        <div class="row">
+          <label class="inline-select">공제율
+            <select id="selTax"><option value="0" ${shiftTaxRate === 0 ? 'selected' : ''}>공제 없음 (0%)</option><option value="3.3" ${shiftTaxRate === 3.3 ? 'selected' : ''}>사업소득 3.3%</option><option value="9.4" ${shiftTaxRate === 9.4 ? 'selected' : ''}>4대보험 약 9.4%</option></select>
+          </label>
+          <button class="btn ghost small" id="btnAddShift">+ 직원 추가</button>
+          <button class="btn primary small" id="btnDlShift">급여대장 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>직원(코드)</th><th>시급</th><th>주 근무(h)</th><th>연장(h)</th><th>야간(h)</th><th>개근</th><th>주휴수당</th><th>실지급액</th><th>명세서</th></tr></thead>
+          <tbody>
+            ${res.items.map((r, i) => `
+              <tr>
+                <td><input data-si="${i}" data-sk="name" value="${E(r.name)}"></td>
+                <td><input data-si="${i}" data-sk="wage" value="${r.wage}" style="width:76px"></td>
+                <td><input data-si="${i}" data-sk="weekHours" value="${r.weekHours}" style="width:56px"></td>
+                <td><input data-si="${i}" data-sk="otHours" value="${r.otHours}" style="width:52px"></td>
+                <td><input data-si="${i}" data-sk="nightHours" value="${r.nightHours}" style="width:52px"></td>
+                <td><input type="checkbox" data-si="${i}" data-sk="fullAttend" ${r.fullAttend ? 'checked' : ''}></td>
+                <td>${won(r.holidayPay)} <small>(${r.holidayHours}h)</small></td>
+                <td><strong>${won(r.net)}</strong></td>
+                <td><button class="btn small primary" data-scopy="${i}">카톡 복사</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  $('selTax').onchange = e => { shiftTaxRate = +e.target.value; render(); };
+  $('btnAddShift').onclick = () => { shiftRows.push({ name: '직원 P-0' + (shiftRows.length + 1), wage: 10320, weekHours: 20, otHours: 0, nightHours: 0, fullAttend: true }); render(); };
+  $('btnDlShift').onclick = () => {
+    downloadCsv('Shiftfold_Payroll.csv', [['직원', '기본급', '주휴수당', '연장수당', '야간수당', '세전합계', '공제', '실지급액'], ...res.items.map(r => [r.name, r.base, r.holidayPay, r.otPay, r.nightPay, r.gross, r.tax, r.net])]);
+    toast('급여대장 CSV를 저장했습니다.');
+  };
+  root.querySelectorAll('[data-scopy]').forEach(b => b.onclick = () => {
+    const r = res.items[+b.dataset.scopy];
+    copyText(`[급여명세서] ${r.name}\n- 기본급 (${r.weekHours}h): ${won(r.base)}\n- 주휴수당 (${r.holidayHours}h): ${won(r.holidayPay)}\n- 연장/야간수당: ${won(r.otPay + r.nightPay)}\n- 공제 (${shiftTaxRate}%): -${won(r.tax)}\n▶ 실지급액: ${won(r.net)}`, r.name + ' 급여명세서');
+  });
+  root.querySelectorAll('input[data-si]').forEach(inp => inp.onchange = e => {
+    const i = +inp.dataset.si, k = inp.dataset.sk;
+    shiftRows[i][k] = k === 'fullAttend' ? e.target.checked : (k === 'name' ? e.target.value : numVal(e.target.value));
+    render();
+  });
+}
+
+function renderReturn(root) {
+  const res = classifyReturns(returnRows);
+  root.innerHTML = `
+    <section class="kpi-strip">
+      <div class="kpi"><span>총 반품 건수</span><b>${returnRows.length}건</b><small>자동 분류 완료</small></div>
+      <div class="kpi"><span>정상 재입고 (Restock)</span><b style="color:#047857">${res.restock.length}건</b><small>창고 재판매 가능</small></div>
+      <div class="kpi accent"><span>공급처 클레임 (Claim)</span><b>${res.claim.length}건</b><small>${res.claimsBySupplier.length}개 공급처 환불요청</small></div>
+      <div class="kpi"><span>폐기 · B급 (Scrap)</span><b>${res.scrap.length}건</b><small>재판매 불가</small></div>
+    </section>
+    <div class="card">
+      <div class="row between" style="margin-bottom:14px">
+        <div><h2>Returnfold · 해외 Shopify·Amazon 반품 · 클레임 분류기</h2><p class="hint">반품 내역을 정상 재입고·폐기·공급처 클레임으로 자동 분류하고, 영문·중문(1688)·한국어 환불 요청 메시지를 생성합니다.</p></div>
+        <div class="row">
+          <label class="inline-select">클레임 언어
+            <select id="selRLang"><option value="en" ${returnLang === 'en' ? 'selected' : ''}>English</option><option value="zh" ${returnLang === 'zh' ? 'selected' : ''}>中文 (1688)</option><option value="ko" ${returnLang === 'ko' ? 'selected' : ''}>한국어</option></select>
+          </label>
+          <button class="btn ghost small" id="btnAddRet">+ 반품 추가</button>
+          <button class="btn primary small" id="btnDlRet">분류표 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>주문번호</th><th>공급처</th><th>SKU</th><th>옵션</th><th>수량</th><th>반품 상태</th><th>메모</th><th>자동 분류</th></tr></thead>
+          <tbody>
+            ${returnRows.map((r, i) => {
+              const cat = r.status === 'unopened' ? '정상 재입고' : r.status === 'used' ? '폐기/B급' : '공급처 클레임';
+              return `<tr class="${cat === '공급처 클레임' ? 'err' : ''}">
+                <td><input data-ri="${i}" data-rk="orderId" value="${E(r.orderId)}" style="width:88px"></td>
+                <td><input data-ri="${i}" data-rk="supplier" value="${E(r.supplier)}"></td>
+                <td><input data-ri="${i}" data-rk="sku" value="${E(r.sku)}" style="width:76px"></td>
+                <td><input data-ri="${i}" data-rk="option" value="${E(r.option)}"></td>
+                <td><input data-ri="${i}" data-rk="qty" value="${r.qty}" style="width:48px"></td>
+                <td><select data-ri="${i}" data-rk="status">
+                  <option value="defective" ${r.status === 'defective' ? 'selected' : ''}>불량/파손 (defective)</option>
+                  <option value="wrong_item" ${r.status === 'wrong_item' ? 'selected' : ''}>오배송 (wrong_item)</option>
+                  <option value="unopened" ${r.status === 'unopened' ? 'selected' : ''}>미개봉 (unopened)</option>
+                  <option value="used" ${r.status === 'used' ? 'selected' : ''}>사용흔적 (used)</option>
+                </select></td>
+                <td><input data-ri="${i}" data-rk="note" value="${E(r.note)}"></td>
+                <td><span class="pill ${cat === '정상 재입고' ? 'ok' : 'warn'}">${cat}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      ${res.claimsBySupplier.length ? `
+        <h3 style="margin-top:18px">공급처별 클레임 · 환불 요청 메시지 (${returnLang.toUpperCase()})</h3>
+        <div class="vendor-grid">
+          ${res.claimsBySupplier.map((c, idx) => `
+            <div class="vendor-card">
+              <div class="row between"><strong>${E(c.supplier)} (${c.total}건)</strong><button class="btn small primary" data-rcopy="${idx}">클레임 복사</button></div>
+              <pre style="margin:10px 0 0;background:#F7F7F8;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;font-family:var(--of-mono)">${E(c.messages[returnLang])}</pre>
+            </div>`).join('')}
+        </div>` : ''}
+    </div>
+  `;
+  $('selRLang').onchange = e => { returnLang = e.target.value; render(); };
+  $('btnAddRet').onclick = () => { returnRows.push({ orderId: '#SH-880' + (returnRows.length + 1), supplier: 'Shenzhen Factory A', sku: '00124', option: 'Black / M', qty: 1, status: 'defective', note: '오염' }); render(); };
+  $('btnDlRet').onclick = () => {
+    downloadCsv('Returnfold_Classified.csv', [['주문번호', '공급처', 'SKU', '옵션', '수량', '상태', '분류'], ...returnRows.map(r => [r.orderId, r.supplier, r.sku, r.option, r.qty, r.status, r.status === 'unopened' ? 'Restock' : r.status === 'used' ? 'Scrap' : 'Supplier Claim'])]);
+    toast('반품 분류표 CSV를 저장했습니다.');
+  };
+  root.querySelectorAll('[data-rcopy]').forEach(b => b.onclick = () => {
+    const c = res.claimsBySupplier[+b.dataset.rcopy];
+    copyText(c.messages[returnLang], c.supplier + ' 클레임 메시지');
+  });
+  root.querySelectorAll('[data-ri]').forEach(el => el.onchange = e => {
+    const i = +el.dataset.ri, k = el.dataset.rk;
+    returnRows[i][k] = k === 'qty' ? numVal(e.target.value) : e.target.value;
+    render();
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  window.addEventListener('hashchange', () => setTool(location.hash.replace('#', '')));
+  setTool(location.hash.replace('#', '') || 'margin');
+});
+</script>
+</body>
+</html>
