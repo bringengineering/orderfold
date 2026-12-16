@@ -1,0 +1,15 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.bringengineering/orderfold",
+  "description": "Deterministic purchase-order and stock-deduction engine for AI agents (zero dependencies, local only).",
+  "repository": { "url": "https://github.com/bringengineering/orderfold", "source": "github" },
+  "version": "6.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "orderfold-mcp",
+      "version": "6.0.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

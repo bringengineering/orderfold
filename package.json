@@ -1,0 +1,17 @@
+{
+  "name": "orderfold-mcp",
+  "version": "6.0.0",
+  "description": "Orderfold Suite: deterministic PO, margin, statement, payroll and returns engines for sellers and AI agents. Zero-dependency MCP server and CLI.",
+  "type": "module",
+  "bin": {
+    "orderfold-mcp": "orderfold-mcp.mjs",
+    "orderfold": "agent-cli.mjs"
+  },
+  "files": ["orderfold-mcp.mjs", "agent-cli.mjs", "README.md", "llms.txt"],
+  "engines": { "node": ">=18" },
+  "keywords": ["mcp", "mcp-server", "model-context-protocol", "purchase-order", "inventory", "ecommerce", "shopify", "smartstore", "ai-agent"],
+  "homepage": "https://bringengineering.github.io/orderfold/",
+  "repository": { "type": "git", "url": "git+https://github.com/bringengineering/orderfold.git" },
+  "mcpName": "io.github.bringengineering/orderfold",
+  "private": true
+}
