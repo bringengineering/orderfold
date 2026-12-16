@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Orderfold — 엑셀 주문·재고를 10초 만에 거래처별 발주서로</title>
-<meta name="description" content="설치 없이 브라우저에서 주문 엑셀의 재고를 차감하고 거래처별 발주서와 다국어 발주문을 만듭니다. 서버 업로드 없음.">
+<title>Orderfold Suite — 5-in-1 10초 발주·정산·대조·급여·반품 무료 인프라 (사람 + AI MCP)</title>
+<meta name="description" content="100% 무료·서버 업로드 0%. 스마트스토어·카페24·Shopify·Amazon 발주·순마진·명세서 대조·급여/주휴수당·반품 클레임을 브라우저와 AI 에이전트(MCP)로 10초 만에 처리하세요.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bringengineering.github.io/orderfold/">
+<meta property="og:title" content="Orderfold Suite — 5-in-1 10초 발주·정산 무료 인프라 (사람 + AI MCP)">
+<meta property="og:description" content="발주·재고 · 순마진 · 명세서 대조 · 급여/주휴수당 · 반품 클레임. 서버 업로드 0%, 100% 무료 웹 작업실 + 6도구 표준 MCP 서버.">
+<meta property="og:image" content="https://bringengineering.github.io/orderfold/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orderfold Suite — 5-in-1 Zero-Server Business Engine for Sellers & AI Agents">
+<meta name="twitter:description" content="100% Free browser tools + 6-tool MCP server for POs, Net Margin, Invoice Reconciliation, Payroll & Returns.">
+<meta name="twitter:image" content="https://bringengineering.github.io/orderfold/og-card.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -729,11 +739,23 @@ dialog::backdrop{background:rgba(3,34,74,.6)}
       </div>
     </div>
     <div style="border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)">
-      <span>© 2026 Orderfold</span>
-      <span>100% Client-Side · 0% Server Storage</span>
+      <span>© 2026 Orderfold Suite · Bring Engineering</span>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a href="#" id="linkTerms" style="color:var(--slate)">이용약관</a>
+        <a href="#" id="linkPrivacy" style="color:var(--slate)">개인정보처리방침 (서버 저장 0%)</a>
+        <a href="#" id="linkRefund" style="color:var(--slate)">디지털 상품 환불 안내</a>
+      </div>
     </div>
   </div>
 </footer>
+
+<dialog id="legalModal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h3 id="legalTitle" style="margin:0;font-size:18px">안내</h3>
+    <button onclick="document.getElementById('legalModal').close()" style="background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted)">닫기</button>
+  </div>
+  <div id="legalBody" style="font-size:13.5px;color:var(--slate);line-height:1.7;white-space:pre-line"></div>
+</dialog>
 
 <dialog id="consultModal">
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -928,6 +950,30 @@ document.getElementById('btnPolarBuy').onclick = e => {
     openModal('AI 에이전트 · 자동화 프로 팩 ($19) 사전 구매 신청');
   }
 };
+
+const LEGAL_DOCS = {
+  terms: {
+    title: '이용약관 (Terms of Service)',
+    body: '1. Orderfold Suite의 웹 작업실(5종) 및 오픈 배포 MCP/CLI는 100% 무료로 제공되는 계산 보조 도구입니다.\n2. 실제 거래처 발주, 급여 지급, 세무·회계 신고 및 법적 판단의 최종 확인 책임은 사용자에게 있으며, 실전 사용 전 기존 수작업 결과와 1회 대조하시기 바랍니다.\n3. 본 도구는 외부 쇼핑몰 자동 로그인이나 자동 메시지 발송을 수행하지 않습니다.'
+  },
+  privacy: {
+    title: '개인정보처리방침 (Privacy Policy)',
+    body: '1. 서버 수집 0%: 사용자가 업로드하는 모든 엑셀(.xlsx)·CSV 파일과 입력 데이터는 100% 사용자 기기의 브라우저 메모리 안에서만 처리되며 외부 서버로 전송·저장되지 않습니다.\n2. 로컬 저장: 작업 편의를 위해 브라우저 localStorage에만 임시 보관되며 브라우저 설정에서 언제든 삭제할 수 있습니다.\n3. 결제 정보: 유료 디지털 상품(Pro Pack) 결제 시 모든 카드 정보와 영수증은 글로벌 결제 대행사 Polar(MoR)가 안전하게 처리하며 당사는 카드번호를 보관하지 않습니다.'
+  },
+  refund: {
+    title: '디지털 상품 환불 안내 (Refund Policy)',
+    body: '1. Orderfold AI Automation Pro Pack ($19)은 결제 즉시 ZIP 파일이 다운로드되는 디지털 상품입니다.\n2. 파일 손상 또는 다운로드 불가 등 기술적 결함이 있는 경우 구매 후 7일 이내에 Polar 영수증 이메일 또는 도입 상담 창구로 요청하시면 전액 환불해 드립니다.\n3. 맞춤형 B2B 파이프라인 구축 용역은 착수 전 100% 환불, 착수 후에는 진행 단계에 따라 별도 계약서 기준을 따릅니다.'
+  }
+};
+const openLegal = k => {
+  const d = LEGAL_DOCS[k];
+  document.getElementById('legalTitle').textContent = d.title;
+  document.getElementById('legalBody').textContent = d.body;
+  document.getElementById('legalModal').showModal();
+};
+document.getElementById('linkTerms').onclick = e => { e.preventDefault(); openLegal('terms'); };
+document.getElementById('linkPrivacy').onclick = e => { e.preventDefault(); openLegal('privacy'); };
+document.getElementById('linkRefund').onclick = e => { e.preventDefault(); openLegal('refund'); };
 
 const modal = document.getElementById('consultModal');
 const openModal = (p) => { if (p) document.getElementById('fPlan').value = p; modal.showModal(); };

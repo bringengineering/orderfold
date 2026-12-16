@@ -1,19 +1,29 @@
-# Orderfold — 100% Free Deterministic Purchase Order (PO) Engine for Humans & AI Agents
+# Orderfold Suite — 5-in-1 Free Business Automation Engine for Sellers & AI Agents
 
-> **Why Orderfold?** LLMs (GPT, Claude, Gemini) hallucinate on 500-row Excel/CSV stock deduction, leading-zero SKUs (`00124`), and incremental afternoon delta orders.  
-> Orderfold provides a **100% Free, Zero-Server, Deterministic PO Engine** (verified across 1,036 test cases) for both **browser users** and **AI Agents (MCP · CLI · JS API)**.
+**Live App (100% Free · Zero Server Upload):** https://bringengineering.github.io/orderfold/  
+**Pro Automation Pack ($19 · Templates + n8n Workflows + Guide PDF):** https://buy.polar.sh/polar_cl_1lqsm0Z0mgYtGox1DBVZoUVizX9cumib5SwRE1KdhvY
 
-## Features
-- **100% Free & Unlimited**: No row limits, no supplier limits, no login, no server upload (GDPR safe).
-- **Real-World File Support**: `.xlsx` and `.csv` (auto-detects UTF-8 & Korean EUC-KR, auto-skips top title/banner rows).
-- **8 Platform Presets**: Shopify, Amazon Seller Central, WooCommerce/Etsy, Naver SmartStore, Cafe24, Ably/Zigzag, Sabangnet/EasyAdmin.
-- **4-Language Supplier PO Messages**: Instant copy for Korean (KakaoTalk), English (WhatsApp/Email), Chinese (1688/WeChat), and Japanese (LINE).
-- **Incremental Afternoon Delta PO**: Lock your morning batch, upload afternoon cumulative orders, and extract only the net new quantities.
+> **Why Orderfold Suite?** LLMs (GPT, Claude, Gemini) excel at workflow orchestration but silently hallucinate on 500-row Excel arithmetic, stock deduction, margin math, invoice reconciliation, and statutory payroll formulas.  
+> Orderfold Suite gives both **humans (in-browser)** and **AI agents (6-tool MCP server + CLI)** a 100% deterministic, zero-server engine.
 
-## Quick Start for AI Agents
+---
 
-### 1. Standard MCP Server (`orderfold-mcp.mjs`, Zero Dependencies)
-Add to **Claude Desktop / Claude Code / Cursor / Codex**:
+## 5-in-1 Free Browser Tools
+| # | Tool | What It Solves | Direct Link |
+|---|---|---|---|
+| 1 | **Orderfold** | Stock deduction, supplier Excel/CSV ZIP, 4-lang POs (KO/EN/ZH/JA), afternoon delta PO | [Open Orderfold](https://bringengineering.github.io/orderfold/app.html) |
+| 2 | **Marginfold** | Net profit & margin (%) per SKU after fees, COGS, ads, returns, VAT + red alert on loss SKUs | [Open Marginfold](https://bringengineering.github.io/orderfold/suite.html#margin) |
+| 3 | **Billfold** | Reconcile supplier statements vs. bank deposits/tax invoices (detects unpaid & mismatches) | [Open Billfold](https://bringengineering.github.io/orderfold/suite.html#bill) |
+| 4 | **Shiftfold** | Hourly staff payroll + Korean statutory holiday pay (주휴수당) + overtime/night pay + slip copy | [Open Shiftfold](https://bringengineering.github.io/orderfold/suite.html#shift) |
+| 5 | **Returnfold** | Classify returns (Restock / Scrap / Supplier Claim) + EN/ZH(1688)/KO supplier claim messages | [Open Returnfold](https://bringengineering.github.io/orderfold/suite.html#return) |
+
+- Supports `.xlsx` and `.csv` (auto-detects UTF-8 & Korean EUC-KR, skips top banner rows, preserves leading-zero SKUs like `00124`).
+- 100% local in browser (0% server upload, GDPR safe).
+
+---
+
+## 6-Tool Standard MCP Server (`orderfold-mcp.mjs`, Zero Dependencies)
+Works out of the box with **Claude Desktop, Claude Code, Cursor, Codex, and Windsurf**:
 ```json
 {
   "mcpServers": {
@@ -24,17 +34,11 @@ Add to **Claude Desktop / Claude Code / Cursor / Codex**:
   }
 }
 ```
-Available MCP tools: `orderfold_calculate`, `orderfold_validate`.
+**Tools:** `orderfold_calculate`, `orderfold_validate`, `marginfold_calculate`, `billfold_reconcile`, `shiftfold_payroll`, `returnfold_classify`.
 
-### 2. Single-File CLI (`agent-cli.mjs`)
-```bash
-echo '{"batch":"2026-12-14-AM","orders":[["O1","VendorA","00124","Black/F","3"]],"stock":[["VendorA","00124","Black/F","1"]]}' | node agent-cli.mjs
-```
+---
 
-### 3. Browser Automation API (`app.html`)
-```js
-const po = window.OrderfoldAPI.run({ orders, stock });
-```
-
-## Enterprise / B2B Custom AI Pipeline
-Need automated Shopify/SmartStore API ingestion, Slack/KakaoTalk approval bots, or custom supplier PO templates? Contact us via the consultation form on the landing page.
+## Free Guide PDF & Enterprise B2B Pipelines
+- **Free 4-Page Practical Guide PDF:** https://bringengineering.github.io/orderfold/Orderfold-AI-Guide.pdf
+- **Pro Pack ($19 one-time):** 5-in-1 Excel/CSV templates + n8n automation workflow JSON + 4P Guide PDF + lifetime updates.
+- **Enterprise B2B Setup:** Custom Shopify/SmartStore/ERP API ingestion + Slack/KakaoTalk approval bots.
