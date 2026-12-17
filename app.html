@@ -1401,7 +1401,7 @@ function renderRepeat(view, res, t) {
   view.innerHTML = `
     <div class="card">
       <div class="row between">
-        <div><h2>${E(t.repeatTitle)} <span class="badge pro">PRO</span></h2><p class="hint">오전에 확정한 주문을 제외하고 순수 추가분만 자동 계산합니다.</p></div>
+        <div><h2>${E(t.repeatTitle)}</h2><p class="hint">오전에 확정한 주문을 제외하고 순수 추가분만 자동 계산합니다.</p></div>
         <div class="row"><button class="btn primary" id="btnStartPmDemo">오후 누적 예시 바로 비교</button><button class="btn dark" id="btnStartPmReal">내 오후 엑셀 연결</button></div>
       </div>
       ${state.ledger.length ? `<h3 style="margin-top:16px">확정된 회차 (${state.ledger.length}건)</h3><div class="table-wrap"><table><thead><tr><th>회차 ID</th><th>판매처</th><th>재고 기준</th><th>주문행</th><th>시각</th></tr></thead><tbody>${state.ledger.map(b => `<tr><td><strong>${E(b.id)}</strong></td><td>${E(b.channel)}</td><td>${E(b.basis)}</td><td>${b.orders.length}행</td><td>${E(b.time || '-')}</td></tr>`).join('')}</tbody></table></div>`
