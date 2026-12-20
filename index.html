@@ -126,7 +126,7 @@ button,input,select,textarea{font-family:inherit}
 .of-badge.warn{background:var(--of-warn-bg);color:var(--of-warn-ink)}
 
 /* Unified Segment Control */
-.of-seg{display:inline-flex;align-items:center;background:#EEF3F8;padding:3px;border-radius:var(--of-radius-md);gap:2px}
+.of-seg{display:inline-flex;align-items:center;background:#F5F3F3;padding:3px;border-radius:var(--of-radius-md);gap:2px}
 .of-seg button{border:none;background:transparent;color:var(--of-ink-sub);padding:5px 11px;border-radius:var(--of-radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;transition:.12s}
 .of-seg button:hover{color:var(--of-ink)}
 .of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
@@ -152,6 +152,31 @@ button,input,select,textarea{font-family:inherit}
   #suiteReport th:first-child{width:17%}
   #suiteReport .pill{display:inline;font-size:inherit;padding:0}
 }
+
+/* Optional connections and manual FX */
+.fx-bar,#cloudHub{color:#141214;background:white;border:1px solid var(--of-line);border-radius:14px}
+.fx-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;margin-bottom:16px}
+.fx-bar strong{font-size:13px}
+.fx-bar [role=alert]{color:#b91c1c;flex-basis:100%}
+.fx-bar label,#cloudHub label{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0}
+.fx-bar label{flex:1 1 95px}
+.fx-bar label:last-of-type{flex:2 1 175px}
+.fx-bar label:first-of-type{flex-basis:155px}
+.fx-bar input,#cloudHub input:not([type=checkbox]),#cloudHub select{width:100%;min-width:0;font:inherit;font-size:14px;background:white;color:#141214;border:1px solid var(--of-line-strong);border-radius:7px;padding:8px;box-sizing:border-box}
+#cloudHub{margin:auto;width:min(560px,94vw);max-height:90dvh;padding:22px;box-shadow:var(--of-shadow-lg);overflow:auto}
+#cloudHub::backdrop{background:rgba(20,18,20,.48)}
+#cloudHub h2{font-size:20px;margin:0}
+#cloudHub p{font-size:13px;line-height:1.5;margin:12px 0;color:var(--of-ink-sub)}
+#cloudHub [role=tablist],#cloudHub .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#cloudHub [aria-selected=true]{background:#141214;color:white}
+#cloudHub section{border-top:1px solid var(--of-line);padding-top:16px;margin-top:16px}
+#cloudHub section label{margin-bottom:14px}
+#cloudHub label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px}
+#cloudHub input[type=checkbox]{accent-color:#E62E3D;width:auto}
+#cloudHub .pill{padding:4px 10px;background:#f5f3f3;border-radius:20px;font-size:12px}
+#cloudHub #hub-result{min-height:20px;margin-bottom:0}
+@media(max-width:480px){#cloudHub{padding:15px}#cloudHub .hub-grid{grid-template-columns:1fr}}
+@media print{#cloudHub{display:none!important}#reportData>p{font-size:9pt;margin:2mm 0 4mm}}
 
 body{background:var(--of-surface);overflow-x:hidden}
 .wrap{width:min(1120px,92%);margin:0 auto;position:relative;z-index:2}

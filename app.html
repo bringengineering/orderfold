@@ -102,7 +102,7 @@ button,input,select,textarea{font-family:inherit}
 .of-badge.warn{background:var(--of-warn-bg);color:var(--of-warn-ink)}
 
 /* Unified Segment Control */
-.of-seg{display:inline-flex;align-items:center;background:#EEF3F8;padding:3px;border-radius:var(--of-radius-md);gap:2px}
+.of-seg{display:inline-flex;align-items:center;background:#F5F3F3;padding:3px;border-radius:var(--of-radius-md);gap:2px}
 .of-seg button{border:none;background:transparent;color:var(--of-ink-sub);padding:5px 11px;border-radius:var(--of-radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;transition:.12s}
 .of-seg button:hover{color:var(--of-ink)}
 .of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
@@ -128,6 +128,31 @@ button,input,select,textarea{font-family:inherit}
   #suiteReport th:first-child{width:17%}
   #suiteReport .pill{display:inline;font-size:inherit;padding:0}
 }
+
+/* Optional connections and manual FX */
+.fx-bar,#cloudHub{color:#141214;background:white;border:1px solid var(--of-line);border-radius:14px}
+.fx-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;margin-bottom:16px}
+.fx-bar strong{font-size:13px}
+.fx-bar [role=alert]{color:#b91c1c;flex-basis:100%}
+.fx-bar label,#cloudHub label{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0}
+.fx-bar label{flex:1 1 95px}
+.fx-bar label:last-of-type{flex:2 1 175px}
+.fx-bar label:first-of-type{flex-basis:155px}
+.fx-bar input,#cloudHub input:not([type=checkbox]),#cloudHub select{width:100%;min-width:0;font:inherit;font-size:14px;background:white;color:#141214;border:1px solid var(--of-line-strong);border-radius:7px;padding:8px;box-sizing:border-box}
+#cloudHub{margin:auto;width:min(560px,94vw);max-height:90dvh;padding:22px;box-shadow:var(--of-shadow-lg);overflow:auto}
+#cloudHub::backdrop{background:rgba(20,18,20,.48)}
+#cloudHub h2{font-size:20px;margin:0}
+#cloudHub p{font-size:13px;line-height:1.5;margin:12px 0;color:var(--of-ink-sub)}
+#cloudHub [role=tablist],#cloudHub .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#cloudHub [aria-selected=true]{background:#141214;color:white}
+#cloudHub section{border-top:1px solid var(--of-line);padding-top:16px;margin-top:16px}
+#cloudHub section label{margin-bottom:14px}
+#cloudHub label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px}
+#cloudHub input[type=checkbox]{accent-color:#E62E3D;width:auto}
+#cloudHub .pill{padding:4px 10px;background:#f5f3f3;border-radius:20px;font-size:12px}
+#cloudHub #hub-result{min-height:20px;margin-bottom:0}
+@media(max-width:480px){#cloudHub{padding:15px}#cloudHub .hub-grid{grid-template-columns:1fr}}
+@media print{#cloudHub{display:none!important}#reportData>p{font-size:9pt;margin:2mm 0 4mm}}
 
 
 /* Top Signature Stripe Accent Bar (3px) + Clean White App Header */
@@ -282,6 +307,7 @@ footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;b
       </div>
     </div>
     <div class="row">
+      <button class="btn ghost small" id="cloudOpen">클라우드·API 연결</button>
       <select id="langSel" class="lang-sel" aria-label="Language">
         <option value="ko">한국어</option>
         <option value="en">English</option>
@@ -305,7 +331,7 @@ footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;b
 </main>
 
 <footer>
-  <span id="footerTxt">Orderfold Global · 모든 엑셀 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 처리됩니다.</span> · <a href="Orderfold-AI-Guide.pdf" download style="color:var(--of-accent);font-weight:600">무료 가이드 PDF</a> · <a href="index.html" style="color:var(--of-ink);font-weight:600">소개 및 AI 연동 문서</a>
+  <span id="footerTxt">Orderfold Global · 무료 로컬 처리 · 클라우드 연결 선택</span> · <a href="Orderfold-AI-Guide.pdf" download style="color:var(--of-accent);font-weight:600">무료 가이드 PDF</a> · <a href="index.html" style="color:var(--of-ink);font-weight:600">소개 및 AI 연동 문서</a>
 </footer>
 
 <dialog id="modal"></dialog>
@@ -531,7 +557,7 @@ async function crypt(data,password,decode=false){
 'use strict';
 
 // ============================================================
-// Orderfold Global v5.5 — Stripe x Bring Care UI
+// Orderfold Global v9 — Stripe x Bring Care UI
 // Multi-Language (KO/EN/JA) + 8 Mall Presets (KR+Global)
 // + Smart Option Matcher + Multi-Lang PO Generator (KO/EN/ZH/JA)
 // ============================================================
@@ -561,7 +587,7 @@ const I18N = {
     poLangLabel: '발주문 언어',
     copyPo: '발주문 복사', dlXlsx: '엑셀(.xlsx)', dlCsv: 'CSV',
     zipXlsx: '전체 엑셀 ZIP', zipCsv: 'CSV ZIP', confirmBatch: '회차 확정 (오후 비교 준비)',
-    sentDone: '전달 완료', footer: 'Orderfold Global v5.5 · 모든 엑셀 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 처리됩니다.'
+    sentDone: '전달 완료', footer: 'Orderfold Global v9 · 무료 로컬 처리 · 클라우드 연결 선택'
   },
   en: {
     brandSub: 'Global PO Engine',
@@ -583,7 +609,7 @@ const I18N = {
     poLangLabel: 'PO Message Language',
     copyPo: 'Copy PO Msg', dlXlsx: 'Excel (.xlsx)', dlCsv: 'CSV',
     zipXlsx: 'Download All XLSX ZIP', zipCsv: 'CSV ZIP', confirmBatch: 'Lock Batch (for Delta)',
-    sentDone: 'Sent', footer: 'Orderfold Global v5.5 · Zero-Server Architecture. Your customer order data never leaves your browser.'
+    sentDone: 'Sent', footer: 'Orderfold Global v9 · Free local processing · Optional cloud connection.'
   },
   ja: {
     brandSub: 'Global PO Engine',
@@ -605,7 +631,7 @@ const I18N = {
     poLangLabel: '発注メッセージ言語',
     copyPo: '発注文コピー', dlXlsx: 'Excel(.xlsx)', dlCsv: 'CSV',
     zipXlsx: '全仕入先Excel ZIP', zipCsv: 'CSV ZIP', confirmBatch: '今回確定（午後比較用）',
-    sentDone: '送信済', footer: 'Orderfold Global v5.5 · すべてのデータは外部サーバーに送信されずブラウザ内のみで処理されます。'
+    sentDone: '送信済', footer: 'Orderfold Global v9 · 無料のローカル処理・クラウド接続は任意です。'
   }
 };
 
@@ -1469,6 +1495,203 @@ window.addEventListener('DOMContentLoaded', () => {
   if (demoParam && NICHE_DEMOS[demoParam]) loadDemo(demoParam);
   else if (!loadLocalState()) loadDemo('fashion');
   else render();
+});
+
+;
+// Shared by both offline entry points. Credentials live only in the open dialog.
+window.addEventListener('DOMContentLoaded', () => {
+  const app = !!$('langSel');
+  const selector = $('langSel') || $('suiteLangSel');
+  const tr = (ko,en,ja) => ({ko,en,ja}[selector.value] || ko);
+  const button = $('cloudOpen');
+  const label = () => button.textContent = tr('클라우드·API 연결','Cloud & API','クラウド・API接続');
+  selector.addEventListener('change',label);
+  label();
+  const hub = document.createElement('dialog');
+  hub.id = 'cloudHub';
+  hub.setAttribute('aria-labelledby','cloudTitle');
+  document.body.append(hub);
+  const key = 'orderfold_web_v6_state';
+  const local = () => JSON.parse(localStorage.getItem(key) || '{"state":{}}');
+  const field = (id,title,type='text',placeholder='') =>
+    `<label>${title}<input autocomplete="off" id="hub-${id}" type="${type}" placeholder="${placeholder}"></label>`;
+  const action = (name,title,primary=false) =>
+    `<button class="btn ${primary?'primary':'ghost'} small" data-action="${name}">${title}</button>`;
+  button.onclick = () => {
+    const safeRows = rows => Array.isArray(rows) && rows.every(r=>Array.isArray(r) && r.length===5 &&
+      r.every(x=>['string','number'].includes(typeof x) &&
+        !/[\p{Cc}\p{Cf}]|01[016789][ -]?\d{3,4}[ -]?\d{4}|\S+@\S+\.\S+|\d{6}-[1-4]\d{6}/u.test(x)));
+    const tabs = [tr('클라우드 백업','Cloud backup','クラウド保存'),tr('쇼핑몰 API','Store API','ストア API'),
+      tr('아침 요약 알림','Daily digest','朝のまとめ'),tr('라이선스 인증','License','ライセンス認証')];
+    const idle = tr('미인증','Unverified','未認証');
+    hub.innerHTML = `
+      <div class="row between"><h2 id="cloudTitle">${button.textContent}</h2>
+        <button class="btn ghost small" id="hub-close">${tr('닫기','Close','閉じる')}</button></div>
+      <p>${tr('로컬 기능은 인증 없이 무료입니다. 신뢰하는 Worker 주소만 입력하세요.',
+        'Local tools stay free. Use only a trusted Worker URL.','ローカル機能は無料です。信頼できる Worker URL のみ入力してください。')}</p>
+      ${location.protocol==='file:'?'<p>'+tr('클라우드 연결은 배포 사이트 또는 localhost에서 이용하세요.','Use the hosted site or localhost for cloud access.','クラウド接続は公開サイトまたは localhost で利用してください。')+'</p>':''}
+      <div role="tablist">${tabs.map((t,i)=>`<button class="btn small ghost" role="tab" id="tabHub${i}" aria-controls="hubPanel${i}">${t}</button>`).join('')}</div>
+      ${field('url','Worker URL','url','https://…')}
+      <div class="hub-grid">
+        ${field('workspace',tr('워크스페이스 ID','Workspace ID','ワークスペース ID'),'text','8–64 · A–Z, 0–9, _, -')}
+        ${field('token',tr('접속 토큰','Workspace token','接続トークン'),'password','24–256')}
+      </div>
+      <section role="tabpanel">
+        ${field('batch',tr('백업 이름','Backup name','保存名'))}
+        <label><input type="checkbox" id="hub-consent"> ${tr('급여·개인정보 제외, 발주·매핑만 동기화','Sync orders and mappings only, excluding payroll and personal data','給与・個人情報を除き、発注とマッピングのみ同期')}</label>
+        <div class="row">${action('backup',tr('백업','Back up','保存'),true)}${action('restore',tr('복원','Restore','復元'))}${action('delete',tr('삭제','Delete','削除'))}</div>
+      </section>
+      <section role="tabpanel">
+        <label>${tr('쇼핑몰','Store','ストア')}<select id="hub-mall"><option value="smartstore">SmartStore</option><option value="coupang">Coupang</option><option value="shopify">Shopify</option></select></label>
+        <div id="hub-credentials"></div>
+        ${action('mall',tr('읽기 전용 동기화','Read-only sync','読み取り専用で同期'),true)}
+      </section>
+      <section role="tabpanel">
+        <p>${tr('매일 오전 9시 (한국 시간)','Daily at 09:00 KST','毎朝 9 時（日本時間）')}</p>
+        <label>${tr('수신 채널','Channel','通知先')}<select id="hub-channel"><option value="telegram">Telegram</option><option value="slack">Slack</option></select></label>
+        ${field('target',tr('Telegram 채팅 ID 또는 Slack 웹훅 URL','Telegram chat ID or Slack webhook URL','Telegram チャット ID または Slack Webhook URL'),'password')}
+        <div class="row">${action('subscribe',tr('구독','Subscribe','登録'),true)}${action('unsubscribe',tr('구독 해제','Unsubscribe','解除'))}</div>
+      </section>
+      <section role="tabpanel">
+        ${field('license',tr('Polar 라이선스 키','Polar license key','Polar ライセンスキー'),'password')}
+        <div class="row">${action('verify',tr('인증','Verify','認証'),true)}<span class="pill" id="hub-badge">${idle}</span></div>
+      </section>
+      <p role="status" id="hub-result"></p>`;
+    const mallFields = {
+      smartstore:['accessToken'], coupang:['vendorId','accessKey','secretKey'], shopify:['shop','accessToken']
+    };
+    const labels = {
+      accessToken:tr('액세스 토큰','Access token','アクセストークン'),
+      vendorId:tr('판매자 ID','Vendor ID','販売者 ID'),
+      accessKey:tr('액세스 키','Access key','アクセスキー'),
+      secretKey:tr('시크릿 키','Secret key','シークレットキー'),
+      shop:tr('스토어 도메인','Store domain','ストアドメイン')
+    };
+    $('hub-mall').onchange = () => {
+      $('hub-credentials').innerHTML = mallFields[$('hub-mall').value].map(k=>
+        field(k,labels[k],['shop','vendorId'].includes(k)?'text':'password',k==='shop'?'store.myshopify.com':'')).join('');
+    };
+    $('hub-mall').onchange();
+    $('hub-batch').value='orderfold';
+    const result = $('hub-result');
+    const badge = $('hub-badge');
+    const panels = [...hub.querySelectorAll('[role=tabpanel]')];
+    const buttons = [...hub.querySelectorAll('[role=tab]')];
+    buttons.forEach((tab,i)=>{
+      panels[i].id = 'hubPanel'+i;
+      panels[i].setAttribute('aria-labelledby',tab.id);
+      tab.onclick = () => {
+        buttons.forEach((b,j)=>{
+          b.setAttribute('aria-selected',i===j);
+          panels[j].hidden = i!==j;
+        });
+        result.textContent='';
+      };
+      tab.onkeydown = e => {
+        if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
+        const next = buttons[(i+(e.key==='ArrowRight'?1:3))%4];
+        next.focus(); next.click();
+      };
+    });
+    buttons[0].click();
+    const controller = new AbortController();
+    hub.onclose = () => {
+      if (!hub.open) {controller.abort(); hub.replaceChildren();}
+    };
+    $('hub-close').onclick = () => hub.close();
+    const value = name => $('hub-'+name).value.trim();
+    hub.oninput = ({target}) => {
+      if (['hub-url','hub-workspace','hub-token','hub-license'].includes(target.id)) badge.textContent=idle;
+      if (target.id==='hub-url' || target.id==='hub-workspace') $('hub-consent').checked=false;
+      result.textContent='';
+    };
+    const invalid = tr('입력값과 연결 설정을 확인하세요.','Check your inputs and connection settings.','入力内容と接続設定を確認してください。');
+    const done = tr('완료','Done','完了');
+    const required = name => {
+      const v = value(name);
+      if (!v) throw Error(invalid);
+      return v;
+    };
+    async function run(op) {
+      const url = new URL(required('url'));
+      if (url.username || url.password || url.search || url.hash ||
+          (url.protocol!=='https:' && !(url.protocol==='http:' && ['localhost','127.0.0.1'].includes(url.hostname)))) throw Error(invalid);
+      const headers = {'Content-Type':'application/json'};
+      if (op!=='verify' || value('workspace') || value('token')) {
+        headers['X-Workspace-Id']=required('workspace');
+        headers.Authorization='Bearer '+required('token');
+      }
+      let method='POST', path, body;
+      if (['backup','restore','delete'].includes(op)) {
+        if (!$('hub-consent').checked) throw Error('consent');
+        const batch=required('batch');
+        if (!safeRows([[batch,'','','','']])) throw Error('private');
+        path=op==='backup' ? 'sync' : 'sync?batch='+encodeURIComponent(batch);
+        method={backup:'PUT',restore:'GET',delete:'DELETE'}[op];
+        if (op==='backup') {
+          const data = app ? state : local().state;
+          if (!data.orders?.length) throw Error('empty');
+          const payload={orders:data.orders,mappings:data.aliases||[]};
+          if (!safeRows(payload.orders) || !safeRows(payload.mappings)) throw Error('private');
+          body={batch,payload,expectedVersion:0};
+        }
+        if (op==='delete' && !confirm(tr('클라우드 백업을 삭제할까요?','Delete the cloud backup?','クラウドの保存内容を削除しますか？'))) return '';
+      } else if (op==='mall') {
+        const platform=value('mall');
+        const credentials=Object.fromEntries(mallFields[platform].map(k=>[k,required(k)]));
+        path='malls/sync';
+        body={platform,credentials,readOnly:true};
+      } else if (op==='verify') {
+        path='license/verify'; body={licenseKey:required('license')};
+        badge.textContent=idle;
+      } else {
+        path='digest/subscribe'; body={channel:value('channel'),optIn:op==='subscribe',target:op==='subscribe'?required('target'):undefined};
+      }
+      const send = () => fetch(url.href.replace(/\/$/,'')+'/api/'+path, {
+        method,headers,body:JSON.stringify(body),credentials:'omit',redirect:'error',
+        referrerPolicy:'no-referrer',signal:controller.signal
+      });
+      let response=await send();
+      let data=response.status===204 ? {} : await response.json();
+      if (response.status===409 && op==='backup' && Number.isInteger(data.currentVersion) && !controller.signal.aborted) {
+        if (!confirm(tr('같은 이름의 백업을 교체할까요?','Replace the existing backup?','既存のバックアップを置き換えますか？'))) return '';
+        body.expectedVersion=data.currentVersion;
+        response=await send();
+        data=await response.json();
+      }
+      if (!response.ok || data.ok===false || controller.signal.aborted) throw Error(invalid);
+      if (op==='verify') {
+        badge.textContent=data.valid===true ? tr('인증 완료','Verified','認証済み') : idle;
+        return badge.textContent;
+      }
+      if (op==='mall') {
+        return done+' · '+tr('가져온 주문','Fetched','取得件数')+' '+data.fetched+
+          ' · '+tr('유효 수량','Active quantity','有効数量')+' '+data.activeNetQty;
+      }
+      if (op==='restore') {
+        const {orders,mappings} = data.payload;
+        if (!safeRows(orders) || !safeRows(mappings)) throw Error(invalid);
+        if (!confirm(tr('현재 발주와 매핑을 교체할까요?','Replace current orders and mappings?','現在の発注とマッピングを置き換えますか？'))) return '';
+        const saved=local();
+        saved.state={...(app?state:saved.state),orders,aliases:mappings,checks:[],sent:[],proof:false,prior:''};
+        localStorage.setItem(key,JSON.stringify(saved));
+        if (app) {loadLocalState(); render();}
+      }
+      return done;
+    }
+    hub.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{
+      const controls = hub.querySelectorAll('button:not(#hub-close),input,select');
+      controls.forEach(el=>el.disabled=true);
+      result.textContent='…';
+      try {result.textContent=await run(b.dataset.action);}
+      catch (error) {
+        result.textContent = error.message==='consent' ? tr('동기화에 동의해 주세요.','Consent is required.','同期への同意が必要です。') :
+          error.message==='private' ? tr('발주·매핑에서 개인정보나 잘못된 값을 제거하세요.','Remove personal data or invalid fields first.','個人情報や不正な値を削除してください。') :
+          error.message==='empty' ? tr('저장된 발주가 없습니다.','No saved orders.','保存された発注がありません。') : invalid;
+      } finally {controls.forEach(el=>el.disabled=false);}
+    });
+    hub.showModal();
+  };
 });
 </script>
 </body>

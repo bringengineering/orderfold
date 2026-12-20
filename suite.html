@@ -102,7 +102,7 @@ button,input,select,textarea{font-family:inherit}
 .of-badge.warn{background:var(--of-warn-bg);color:var(--of-warn-ink)}
 
 /* Unified Segment Control */
-.of-seg{display:inline-flex;align-items:center;background:#EEF3F8;padding:3px;border-radius:var(--of-radius-md);gap:2px}
+.of-seg{display:inline-flex;align-items:center;background:#F5F3F3;padding:3px;border-radius:var(--of-radius-md);gap:2px}
 .of-seg button{border:none;background:transparent;color:var(--of-ink-sub);padding:5px 11px;border-radius:var(--of-radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;transition:.12s}
 .of-seg button:hover{color:var(--of-ink)}
 .of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
@@ -128,6 +128,31 @@ button,input,select,textarea{font-family:inherit}
   #suiteReport th:first-child{width:17%}
   #suiteReport .pill{display:inline;font-size:inherit;padding:0}
 }
+
+/* Optional connections and manual FX */
+.fx-bar,#cloudHub{color:#141214;background:white;border:1px solid var(--of-line);border-radius:14px}
+.fx-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;margin-bottom:16px}
+.fx-bar strong{font-size:13px}
+.fx-bar [role=alert]{color:#b91c1c;flex-basis:100%}
+.fx-bar label,#cloudHub label{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0}
+.fx-bar label{flex:1 1 95px}
+.fx-bar label:last-of-type{flex:2 1 175px}
+.fx-bar label:first-of-type{flex-basis:155px}
+.fx-bar input,#cloudHub input:not([type=checkbox]),#cloudHub select{width:100%;min-width:0;font:inherit;font-size:14px;background:white;color:#141214;border:1px solid var(--of-line-strong);border-radius:7px;padding:8px;box-sizing:border-box}
+#cloudHub{margin:auto;width:min(560px,94vw);max-height:90dvh;padding:22px;box-shadow:var(--of-shadow-lg);overflow:auto}
+#cloudHub::backdrop{background:rgba(20,18,20,.48)}
+#cloudHub h2{font-size:20px;margin:0}
+#cloudHub p{font-size:13px;line-height:1.5;margin:12px 0;color:var(--of-ink-sub)}
+#cloudHub [role=tablist],#cloudHub .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#cloudHub [aria-selected=true]{background:#141214;color:white}
+#cloudHub section{border-top:1px solid var(--of-line);padding-top:16px;margin-top:16px}
+#cloudHub section label{margin-bottom:14px}
+#cloudHub label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px}
+#cloudHub input[type=checkbox]{accent-color:#E62E3D;width:auto}
+#cloudHub .pill{padding:4px 10px;background:#f5f3f3;border-radius:20px;font-size:12px}
+#cloudHub #hub-result{min-height:20px;margin-bottom:0}
+@media(max-width:480px){#cloudHub{padding:15px}#cloudHub .hub-grid{grid-template-columns:1fr}}
+@media print{#cloudHub{display:none!important}#reportData>p{font-size:9pt;margin:2mm 0 4mm}}
 
 .stripe-bar{height:3px;width:100%;background:var(--of-mesh)}
 .topbar{background:var(--of-surface);border-bottom:1px solid var(--of-line);padding:12px 24px;position:sticky;top:0;z-index:20}
@@ -201,6 +226,7 @@ footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;b
       </div>
     </div>
     <div class="row">
+      <button class="btn ghost small" id="cloudOpen">클라우드·API 연결</button>
       <select id="suiteLangSel" style="border:1px solid var(--of-line-strong);border-radius:6px;padding:5px 8px;font-size:12px;background:#fff;color:var(--of-ink)">
         <option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option>
       </select>
@@ -211,7 +237,7 @@ footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;b
   </div>
 </header>
 
-<main class="wrap" id="suiteView"></main>
+<main class="wrap" id="suiteView"><div id="fxControls"></div><div id="suiteContent"></div></main>
 
 <article id="suiteReport">
   <header><span>Orderfold Suite</span><time></time></header>
@@ -220,7 +246,7 @@ footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;b
 </article>
 
 <footer>
-  <span id="suiteFoot">Orderfold Suite v8 (5-in-1) · 모든 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 계산됩니다.</span> · <a href="index.html" style="color:var(--of-accent);font-weight:600">메인으로</a>
+  <span id="suiteFoot">Orderfold Suite v9 (5-in-1) · 기본은 무료 로컬 처리 · 클라우드 연결은 선택 사항입니다.</span> · <a href="index.html" style="color:var(--of-accent);font-weight:600">메인으로</a>
 </footer>
 
 <div id="toast" role="status"></div>
@@ -320,10 +346,82 @@ async function crypt(data,password,decode=false){
 }
 
 ;
+
+const fxCodes = ['KRW','USD','JPY','CNY'];
+function fxRows(rows, rates, fallback) {
+  const missing = new Set();
+  const items = rows.map(row => {
+    const currency = row.currency || fallback || 'KRW';
+    const raw = currency === 'KRW' ? 1 : rates?.[currency];
+    const rate = typeof raw === 'number' || typeof raw === 'string' ? Number(raw) : NaN;
+    const valid = fxCodes.includes(currency) && Number.isFinite(rate) && rate > 0;
+    if (!valid) missing.add(currency);
+    return {...row, currency, fxRate: valid ? rate : null};
+  });
+  return {items, warning: missing.size ? 'FX_REQUIRED: ' + [...missing].join(', ') : ''};
+}
+function toWon(row, amount) {
+  const value = Number(amount) || 0;
+  if (row.currency === 'KRW') return value;
+  return row.fxRate === null ? null : Math.round(value * row.fxRate / (row.currency === 'JPY' ? 100 : 1));
+}
+function calcMargin(rows, includeVat = true, rates, currency) {
+  const fx = fxRows(rows, rates, currency);
+  let totRev = 0, totCost = 0, totProfit = 0, lossCount = 0;
+  const items = fx.items.map(r => {
+    const costKRW = toWon(r, r.cost);
+    const qty = +r.qty || 0;
+    const rev = (+r.price || 0) * qty;
+    const fee = Math.round(rev * ((+r.feePct || 0) / 100));
+    if (costKRW === null) return {...r, rev, fee, costKRW, profit:null, pct:null, isLoss:null, vat:null};
+    const vat = includeVat ? Math.round((rev - costKRW * qty) / 11) : 0;
+    const unitCost = (costKRW + (+r.ship || 0) + (+r.ad || 0) + (+r.ret || 0)) * qty;
+    const profit = rev - fee - unitCost - vat;
+    const pct = rev > 0 ? +(profit / rev * 100).toFixed(1) : 0;
+    totRev += rev; totCost += fee + unitCost + vat; totProfit += profit;
+    if (profit <= 0) lossCount++;
+    return { ...r, costKRW, rev, fee, vat, profit, pct, isLoss: profit <= 0 };
+  });
+  if (fx.warning) return {ok:false, warning:fx.warning, items, totRev:null, totCost:null, totProfit:null, totalProfit:null, avgPct:null, lossCount:null};
+  return { ok:true, totalProfit:totProfit, items, totRev, totCost, totProfit, avgPct: totRev > 0 ? +(totProfit / totRev * 100).toFixed(1) : 0, lossCount };
+}
+
+function classifyReturns(rows, rates, currency) {
+  const fx = fxRows(rows, rates, currency);
+  const restock = [], scrap = [], claim = [];
+  fx.items.forEach(r => {
+    r.refundKRW = toWon(r, r.refund ?? r.amount ?? r.refundAmount);
+    if (r.status === 'unopened') restock.push(r);
+    else if (r.status === 'used') scrap.push(r);
+    else claim.push(r);
+  });
+  const bySupplier = new Map();
+  claim.forEach(r => { if (!bySupplier.has(r.supplier)) bySupplier.set(r.supplier, []); bySupplier.get(r.supplier).push(r); });
+  const claimsBySupplier = [...bySupplier.entries()].map(([supplier, items]) => {
+    const total = items.reduce((a, x) => a + Number(x.qty ?? 1), 0);
+    const en = `Hi ${supplier},\nWe received ${total} defective/wrong-item return(s) requiring refund/replacement:\n` +
+      items.map(x => `- ${x.sku} (${x.option}) x${x.qty} [${x.status}: ${x.note}] (Order ${x.orderId})`).join('\n') +
+      `\nPlease confirm credit note or replacement schedule. Thank you.`;
+    const zh = `${supplier} 您好，本次收到 ${total} 件不良/错发退货，需申请退款或补发：\n` +
+      items.map(x => `- 货号 ${x.sku} (${x.option}) x${x.qty} [${x.note}] (订单 ${x.orderId})`).join('\n') +
+      `\n请确认处理方案，谢谢！`;
+    const ko = `${supplier} 담당자님, 불량/오배송 반품 ${total}건 환불·교환 요청드립니다:\n` +
+      items.map(x => `- ${x.sku} (${x.option}) ${x.qty}개 [${x.note}] (주문 ${x.orderId})`).join('\n') +
+      `\n확인 부탁드립니다.`;
+    return { supplier, total, items, messages: { en, zh, ko } };
+  });
+  const totalClaimKRW = fx.warning ? null : claim.reduce((sum,r) => sum + r.refundKRW * Number(r.qty ?? 1), 0);
+  return {ok: !fx.warning, warning:fx.warning, totalClaimKRW, restock, scrap, claim, claimsBySupplier,
+    counts:{restock:restock.length, scrap:scrap.length, claim:claim.length}};
+
+}
+
+
+;
 'use strict';
 
 // ============================================================
-// Orderfold Suite v8 — Production 5-in-1 Deterministic Engines
+// Orderfold Suite v9 — Production 5-in-1 Deterministic Engines
 // Marginfold · Billfold · Shiftfold · Returnfold
 // Features: .xlsx / .csv (UTF-8 & EUC-KR) Upload + localStorage
 //           + KO/EN/JA UI + CSV Export + One-Click Copy + Agent API
@@ -339,9 +437,9 @@ const LS_SUITE_LANG = 'orderfold_suite_v75_lang';
 let suiteLang = localStorage.getItem(LS_SUITE_LANG) || 'ko';
 
 const S_I18N = {
-  ko: { print:'인쇄 / PDF 저장', sample:'샘플 CSV 받기', titles:{margin:'손익 정산서',bill:'거래대조 확인서',shift:'급여명세서',return:'반품·클레임 보고서'}, nav1:'1. 발주·재고', nav2:'2. 순마진·정산', nav3:'3. 명세서 대조', nav4:'4. 급여·주휴수당', nav5:'5. 반품·클레임', pdf:'무료 가이드 PDF', pro:'Pro 팩 ($19)', reset:'예시 초기화', upload:'CSV · 엑셀 올리기', foot:'Orderfold Suite v8 (5-in-1) · 모든 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 계산됩니다.' },
-  en: { print:'Print / PDF', sample:'Download sample CSV', titles:{margin:'Profit & Loss Statement',bill:'Invoice Reconciliation',shift:'Payroll Statement',return:'Returns & Claims Report'}, nav1:'1. Orders & PO', nav2:'2. Net Margin', nav3:'3. Invoice Match', nav4:'4. Payroll', nav5:'5. Returns & Claims', pdf:'Free Guide PDF', pro:'Pro Pack ($19)', reset:'Reset Demo', upload:'Upload CSV / XLSX', foot:'Orderfold Suite v8 (5-in-1) · 100% Client-Side. Your data never leaves your browser.' },
-  ja: { print:'印刷 / PDF保存', sample:'サンプルCSVをダウンロード', titles:{margin:'損益精算書',bill:'取引照合確認書',shift:'給与明細書',return:'返品・クレーム報告書'}, nav1:'1. 発注・在庫', nav2:'2. 純利益精算', nav3:'3. 明細照合', nav4:'4. 給与・週休', nav5:'5. 返品クレーム', pdf:'無料ガイドPDF', pro:'Proパック ($19)', reset:'デモ初期化', upload:'CSV・Excel読込', foot:'Orderfold Suite v8 (5-in-1) · 外部サーバー送信0%、ブラウザ内のみで計算します。' }
+  ko: { print:'인쇄 / PDF 저장', sample:'샘플 CSV 받기', titles:{margin:'손익 정산서',bill:'거래대조 확인서',shift:'급여명세서',return:'반품·클레임 보고서'}, nav1:'1. 발주·재고', nav2:'2. 순마진·정산', nav3:'3. 명세서 대조', nav4:'4. 급여·주휴수당', nav5:'5. 반품·클레임', pdf:'무료 가이드 PDF', pro:'Pro 팩 ($19)', reset:'예시 초기화', upload:'CSV · 엑셀 올리기', foot:'Orderfold Suite v9 (5-in-1) · 기본은 무료 로컬 처리 · 클라우드 연결은 선택 사항입니다.' },
+  en: { print:'Print / PDF', sample:'Download sample CSV', titles:{margin:'Profit & Loss Statement',bill:'Invoice Reconciliation',shift:'Payroll Statement',return:'Returns & Claims Report'}, nav1:'1. Orders & PO', nav2:'2. Net Margin', nav3:'3. Invoice Match', nav4:'4. Payroll', nav5:'5. Returns & Claims', pdf:'Free Guide PDF', pro:'Pro Pack ($19)', reset:'Reset Demo', upload:'Upload CSV / XLSX', foot:'Orderfold Suite v9 (5-in-1) · Free local processing · Optional cloud connection.' },
+  ja: { print:'印刷 / PDF保存', sample:'サンプルCSVをダウンロード', titles:{margin:'損益精算書',bill:'取引照合確認書',shift:'給与明細書',return:'返品・クレーム報告書'}, nav1:'1. 発注・在庫', nav2:'2. 純利益精算', nav3:'3. 明細照合', nav4:'4. 給与・週休', nav5:'5. 返品クレーム', pdf:'無料ガイドPDF', pro:'Proパック ($19)', reset:'デモ初期化', upload:'CSV・Excel読込', foot:'Orderfold Suite v9 (5-in-1) · 無料のローカル処理・クラウド接続は任意です。' }
 };
 
 function toast(msg) {
@@ -405,7 +503,57 @@ async function readTableFile(file) {
 // ============================================================
 // Default Demo Datasets + Local Persistence
 // ============================================================
+const fxText = () => ({
+  ko:['기준일','예시 환율 · 수동 보정','통화','환불액/개','클레임 합계','환율을 0보다 크게 입력하세요. 원화 합계를 보류합니다.','출처'],
+  en:['As of','Example rates · manual adjustment','Currency','Refund/unit','Claim total','Enter a positive rate to resume KRW totals.','Source'],
+  ja:['基準日','参考レート・手動調整','通貨','返金額/個','請求合計','正のレートを入力するまでウォン集計を保留します。','出典']
+}[suiteLang]);
+function currencySelect(row, attrs) {
+  const codes = fxCodes.includes(row.currency) ? fxCodes : [...fxCodes,row.currency];
+  return `<select aria-label="${fxText()[2]}" ${attrs}>${codes.map(c =>
+    `<option ${row.currency===c?'selected':''}>${E(c)}</option>`).join('')}</select>`;
+}
+function stampFx() {
+  for (const row of [...S.marginRows,...S.returnRows]) {
+    row.currency ||= 'KRW';
+    row.fxDate = S.fxDate;
+    row.fxSource = S.fxSource || fxText()[1];
+    row.fxRate = row.currency==='KRW' ? 1 : S.fxRates[row.currency] ?? null;
+  }
+}
+function fxBar(root, result) {
+  const t = fxText();
+  const warning = result.warning ? result.warning + ' · ' + t[5] : '';
+  const rates = fxCodes.slice(1);
+  const label = c => c==='JPY' ? 'JPY (100 ¥)' : c;
+  const controls = $('fxControls');
+  if (!controls.firstElementChild) controls.innerHTML = `<section class="fx-bar">
+    <strong>FX → KRW</strong>
+    <label>${t[0]}<input type="date" id="fxDate" value="${E(S.fxDate)}"></label>
+    ${rates.map(c=>`<label>${label(c)}<input type="number" min="0" step="any" data-rate="${c}" value="${E(S.fxRates[c])}"></label>`).join('')}
+    <label>${t[6]}<input id="fxSource" maxlength="80" value="${E(S.fxSource)}" placeholder="${t[1]}"></label>
+    <strong role="alert" hidden></strong>
+  </section>`;
+  const alert = controls.querySelector('[role=alert]');
+  alert.hidden = !warning;
+  alert.textContent = warning;
+  controls.oninput = controls.onchange = ({target,type}) => {
+    if (type==='input' && !target.dataset.rate) return;
+    if (target.dataset.rate) S.fxRates[target.dataset.rate] = target.value === '' ? null : Number(target.value);
+    else if (target.id==='fxDate') S.fxDate = target.value || S.fxDate;
+    else S.fxSource = target.value.trim();
+    saveSuiteState();
+    render(type==='input');
+  };
+  $('suiteView').dataset.fx = [S.fxDate, S.fxSource || t[1], ...rates.map(c => label(c)+' '+(S.fxRates[c]>0?S.fxRates[c]:'—')+' KRW'),warning].filter(Boolean).join(' · ');
+  if (warning && currentTool==='margin') {
+    root.querySelectorAll('.kpi b,.kpi small').forEach(el=>el.textContent='—');
+    $('btnDlMargin').disabled=true;
+  }
+}
+
 const DEFAULT_DATA = () => ({
+  fxRates:{USD:1400,JPY:930,CNY:195}, fxDate:new Date().toLocaleDateString('sv-SE'), fxSource:'',
   marginRows: [
     { name: '울 블렌드 가디건 (블랙/F)', price: 49000, qty: 24, feePct: 11, cost: 19000, ship: 3000, ad: 4500, ret: 1200 },
     { name: '오버핏 자켓 (네이비/L)', price: 79000, qty: 12, feePct: 12.5, cost: 34000, ship: 3000, ad: 8000, ret: 2000 },
@@ -443,33 +591,25 @@ let S = loadSuiteState();
 function loadSuiteState() {
   try {
     const raw = localStorage.getItem(LS_SUITE_KEY);
-    if (raw) return Object.assign(DEFAULT_DATA(), JSON.parse(raw));
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const data = Object.assign(DEFAULT_DATA(), saved);
+      // Only pre-FX, KRW-only workbooks may acquire example rates automatically.
+      const foreign = [...data.marginRows,...data.returnRows].some(r=>r.currency && r.currency!=='KRW');
+      if (!data.fxRates || (foreign && !saved.fxRates)) data.fxRates={};
+      return data;
+    }
   } catch {}
   return DEFAULT_DATA();
 }
 function saveSuiteState() {
+  stampFx();
   try { localStorage.setItem(LS_SUITE_KEY, JSON.stringify(S)); } catch {}
 }
 
 // ============================================================
 // Pure Deterministic Engines
 // ============================================================
-function calcMargin(rows, includeVat = true) {
-  let totRev = 0, totCost = 0, totProfit = 0, lossCount = 0;
-  const items = rows.map(r => {
-    const rev = r.price * r.qty;
-    const fee = Math.round(rev * (r.feePct / 100));
-    const vat = includeVat ? Math.round((rev - r.cost * r.qty) / 11) : 0;
-    const unitCost = (r.cost + r.ship + r.ad + r.ret) * r.qty;
-    const profit = rev - fee - unitCost - vat;
-    const pct = rev > 0 ? +(profit / rev * 100).toFixed(1) : 0;
-    totRev += rev; totCost += fee + unitCost + vat; totProfit += profit;
-    if (profit <= 0) lossCount++;
-    return { ...r, rev, fee, vat, profit, pct, isLoss: profit <= 0 };
-  });
-  return { items, totRev, totCost, totProfit, avgPct: totRev > 0 ? +(totProfit / totRev * 100).toFixed(1) : 0, lossCount };
-}
-
 function reconcileBills(statements, deposits) {
   const byVendor = new Map();
   const add = (v, k, amt) => {
@@ -507,37 +647,12 @@ function calcPayroll(rows, taxPct = 3.3) {
   return { items, totGross, totNet, totHoliday };
 }
 
-function classifyReturns(rows) {
-  const restock = [], scrap = [], claim = [];
-  rows.forEach(r => {
-    if (r.status === 'unopened') restock.push(r);
-    else if (r.status === 'used') scrap.push(r);
-    else claim.push(r);
-  });
-  const bySupplier = new Map();
-  claim.forEach(r => { if (!bySupplier.has(r.supplier)) bySupplier.set(r.supplier, []); bySupplier.get(r.supplier).push(r); });
-  const claimsBySupplier = [...bySupplier.entries()].map(([supplier, items]) => {
-    const total = items.reduce((a, x) => a + Number(x.qty), 0);
-    const en = `Hi ${supplier},\nWe received ${total} defective/wrong-item return(s) requiring refund/replacement:\n` +
-      items.map(x => `- ${x.sku} (${x.option}) x${x.qty} [${x.status}: ${x.note}] (Order ${x.orderId})`).join('\n') +
-      `\nPlease confirm credit note or replacement schedule. Thank you.`;
-    const zh = `${supplier} 您好，本次收到 ${total} 件不良/错发退货，需申请退款或补发：\n` +
-      items.map(x => `- 货号 ${x.sku} (${x.option}) x${x.qty} [${x.note}] (订单 ${x.orderId})`).join('\n') +
-      `\n请确认处理方案，谢谢！`;
-    const ko = `${supplier} 담당자님, 불량/오배송 반품 ${total}건 환불·교환 요청드립니다:\n` +
-      items.map(x => `- ${x.sku} (${x.option}) ${x.qty}개 [${x.note}] (주문 ${x.orderId})`).join('\n') +
-      `\n확인 부탁드립니다.`;
-    return { supplier, total, items, messages: { en, zh, ko } };
-  });
-  return { restock, scrap, claim, claimsBySupplier };
-}
-
 window.OrderfoldSuiteAPI = {
-  version: '7.5-production',
-  margin: (rows, vat = true) => calcMargin(rows, vat),
+  version: '9.0-production',
+  margin: calcMargin,
   bill: (statements, deposits) => reconcileBills(statements, deposits),
   shift: (rows, taxPct = 3.3) => calcPayroll(rows, taxPct),
-  returns: (rows) => classifyReturns(rows)
+  returns: classifyReturns
 };
 
 // ============================================================
@@ -563,11 +678,11 @@ function applyLangChrome() {
 
 // Keep sample files independent of the current workspace and in importer column order.
 const sampleFormats = {
-  fileMargin: ['Marginfold', 'marginRows', '상품명,판매가,수량,수수료%,원가,택배비,광고비,반품비', 'name price qty feePct cost ship ad ret'],
+  fileMargin: ['Marginfold', 'marginRows', '상품명,판매가,수량,수수료%,원가,택배비,광고비,반품비,통화', 'name price qty feePct cost ship ad ret currency'],
   fileStmt: ['Billfold_Statements', 'billStatements', '거래처,일자,금액', 'vendor date amount'],
   fileDep: ['Billfold_Deposits', 'billDeposits', '거래처,일자,금액', 'vendor date amount'],
   fileShift: ['Shiftfold', 'shiftRows', '직원,시급,주 근무시간,연장시간,야간시간,개근(1/0)', 'name wage weekHours otHours nightHours fullAttend'],
-  fileReturn: ['Returnfold', 'returnRows', '주문번호,공급처,SKU,옵션,수량,상태,메모', 'orderId supplier sku option qty status note']
+  fileReturn: ['Returnfold', 'returnRows', '주문번호,공급처,SKU,옵션,수량,상태,메모,환불액/개,통화', 'orderId supplier sku option qty status note refund currency']
 };
 
 function addReportActions(root) {
@@ -581,7 +696,7 @@ function addReportActions(root) {
     button.dataset.sample = input.id;
     button.onclick = () => {
       const columns = fields.split(' ');
-      const rows = DEFAULT_DATA()[key].map(row => columns.map(k => k === 'fullAttend' ? Number(row[k]) : row[k]));
+      const rows = DEFAULT_DATA()[key].map(row => columns.map(k => k === 'fullAttend' ? Number(row[k]) : row[k] ?? (k==='currency'?'KRW':0)));
       downloadCsv(name + '_Sample.csv', [headers.split(','), ...rows]);
     };
     input.closest('label').before(button);
@@ -608,6 +723,11 @@ window.addEventListener('beforeprint', () => {
   report.querySelector('time').textContent = new Date().toLocaleDateString(suiteLang, {dateStyle:'long'});
   const data = $('reportData');
   data.replaceChildren(root.querySelector('.kpi-strip').cloneNode(true));
+  if (root.dataset.fx) {
+    const note = document.createElement('p');
+    note.textContent = root.dataset.fx;
+    data.append(note);
+  }
   for (const source of root.querySelectorAll('table')) {
     const heading = source.closest('.subbox')?.querySelector('h4');
     if (heading) data.append(heading.cloneNode(true));
@@ -627,9 +747,12 @@ window.addEventListener('beforeprint', () => {
 });
 window.addEventListener('afterprint', () => $('reportData').replaceChildren());
 
-function render() {
+function render(keepRates = false) {
+  if (keepRates !== true) $('fxControls').replaceChildren();
+  stampFx();
   applyLangChrome();
-  const root = $('suiteView');
+  const root = $('suiteContent');
+  delete $('suiteView').dataset.fx;
   if (currentTool === 'margin') renderMargin(root);
   else if (currentTool === 'bill') renderBill(root);
   else if (currentTool === 'shift') renderShift(root);
@@ -639,7 +762,7 @@ function render() {
 
 function renderMargin(root) {
   const t = S_I18N[suiteLang] || S_I18N.ko;
-  const res = calcMargin(S.marginRows, S.marginVat);
+  const res = calcMargin(S.marginRows, S.marginVat, S.fxRates);
   root.innerHTML = `
     <section class="kpi-strip">
       <div class="kpi"><span>총 매출액</span><b>${won(res.totRev)}</b><small>${res.items.length}개 상품</small></div>
@@ -659,7 +782,7 @@ function renderMargin(root) {
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>상품명</th><th>판매가</th><th>수량</th><th>수수료%</th><th>원가</th><th>택배비</th><th>광고비/개</th><th>반품충당/개</th><th>순이익</th><th>마진율</th></tr></thead>
+          <thead><tr><th>상품명</th><th>판매가</th><th>수량</th><th>수수료%</th><th>원가</th><th>${fxText()[2]}</th><th>택배비</th><th>광고비/개</th><th>반품충당/개</th><th>순이익</th><th>마진율</th></tr></thead>
           <tbody>
             ${res.items.map((r, i) => `
               <tr class="${r.isLoss ? 'err' : ''}">
@@ -668,21 +791,23 @@ function renderMargin(root) {
                 <td><input data-mi="${i}" data-mk="qty" value="${r.qty}" style="width:52px"></td>
                 <td><input data-mi="${i}" data-mk="feePct" value="${r.feePct}" style="width:56px"></td>
                 <td><input data-mi="${i}" data-mk="cost" value="${r.cost}" style="width:76px"></td>
+                <td>${currencySelect(r,`data-mi="${i}" data-mk="currency"`)}</td>
                 <td><input data-mi="${i}" data-mk="ship" value="${r.ship}" style="width:66px"></td>
                 <td><input data-mi="${i}" data-mk="ad" value="${r.ad}" style="width:66px"></td>
                 <td><input data-mi="${i}" data-mk="ret" value="${r.ret}" style="width:66px"></td>
-                <td><strong style="color:${r.isLoss ? '#B91C1C' : '#047857'}">${won(r.profit)}</strong></td>
-                <td><span class="pill ${r.isLoss ? 'warn' : 'ok'}">${r.pct}% ${r.isLoss ? '적자' : ''}</span></td>
+                <td><strong style="color:${r.isLoss ? '#B91C1C' : '#047857'}">${r.profit===null?'—':won(r.profit)}</strong></td>
+                <td><span class="pill ${r.isLoss ? 'warn' : 'ok'}">${r.pct===null?'—':r.pct+'%'} ${r.isLoss ? '적자' : ''}</span></td>
               </tr>`).join('')}
           </tbody>
         </table>
       </div>
     </div>
   `;
+  fxBar(root,res);
   $('chkVat').onchange = e => { S.marginVat = e.target.checked; saveSuiteState(); render(); };
   $('btnAddMargin').onclick = () => { S.marginRows.push({ name: '신규 상품', price: 39000, qty: 10, feePct: 11, cost: 15000, ship: 3000, ad: 3000, ret: 500 }); saveSuiteState(); render(); };
   $('btnDlMargin').onclick = () => {
-    downloadCsv('Marginfold_Report.csv', [['상품명', '판매가', '수량', '수수료%', '원가', '택배비', '광고비', '반품비', '순이익', '마진율(%)'], ...res.items.map(r => [r.name, r.price, r.qty, r.feePct, r.cost, r.ship, r.ad, r.ret, r.profit, r.pct])]);
+    downloadCsv('Marginfold_Report.csv', [['상품명', '판매가', '수량', '수수료%', '원가', '택배비', '광고비', '반품비','통화','환율','기준일','출처', '순이익', '마진율(%)'], ...res.items.map(r => [r.name, r.price, r.qty, r.feePct, r.cost, r.ship, r.ad, r.ret,r.currency,r.fxRate,r.fxDate,r.fxSource, r.profit, r.pct])]);
     toast('정산표 CSV 저장 완료');
   };
   $('fileMargin').onchange = async e => {
@@ -690,13 +815,13 @@ function renderMargin(root) {
       const f = e.target.files[0]; if (!f) return;
       const rows = (await readTableFile(f)).slice(1).filter(r => r.length >= 5);
       if (!rows.length) throw Error('최소 5열(상품명, 판매가, 수량, 수수료%, 원가)이 필요합니다.');
-      S.marginRows = rows.map(r => ({ name: String(r[0] || ''), price: numVal(r[1]), qty: numVal(r[2]), feePct: numVal(r[3]), cost: numVal(r[4]), ship: numVal(r[5]), ad: numVal(r[6]), ret: numVal(r[7]) }));
+      S.marginRows = rows.map(r => ({ name: String(r[0] || ''), price: numVal(r[1]), qty: numVal(r[2]), feePct: numVal(r[3]), cost: numVal(r[4]), ship: numVal(r[5]), ad: numVal(r[6]), ret: numVal(r[7]), currency:String(r[8]||'KRW').trim().toUpperCase() }));
       saveSuiteState(); render(); toast(`'${f.name}' ${rows.length}개 상품 불러오기 완료`);
     } catch (err) { toast('파일 오류: ' + err.message); }
   };
-  root.querySelectorAll('input[data-mi]').forEach(inp => inp.onchange = e => {
+  root.querySelectorAll('[data-mi]').forEach(inp => inp.onchange = e => {
     const i = +inp.dataset.mi, k = inp.dataset.mk;
-    S.marginRows[i][k] = k === 'name' ? e.target.value : numVal(e.target.value);
+    S.marginRows[i][k] = ['name','currency'].includes(k) ? e.target.value : numVal(e.target.value);
     saveSuiteState(); render();
   });
 }
@@ -821,19 +946,19 @@ function renderShift(root) {
   });
   root.querySelectorAll('input[data-si]').forEach(inp => inp.onchange = e => {
     const i = +inp.dataset.si, k = inp.dataset.sk;
-    S.shiftRows[i][k] = k === 'fullAttend' ? e.target.checked : (k === 'name' ? e.target.value : numVal(e.target.value));
+    S.shiftRows[i][k] = k === 'fullAttend' ? e.target.checked : (['name','currency'].includes(k) ? e.target.value : numVal(e.target.value));
     saveSuiteState(); render();
   });
 }
 
 function renderReturn(root) {
   const t = S_I18N[suiteLang] || S_I18N.ko;
-  const res = classifyReturns(S.returnRows);
+  const res = classifyReturns(S.returnRows, S.fxRates);
   root.innerHTML = `
     <section class="kpi-strip">
       <div class="kpi"><span>총 반품 건수</span><b>${S.returnRows.length}건</b><small>자동 분류 완료</small></div>
       <div class="kpi"><span>정상 재입고 (Restock)</span><b style="color:#047857">${res.restock.length}건</b><small>창고 재판매 가능</small></div>
-      <div class="kpi accent"><span>공급처 클레임 (Claim)</span><b>${res.claim.length}건</b><small>${res.claimsBySupplier.length}개 공급처 환불요청</small></div>
+      <div class="kpi accent"><span>공급처 클레임 (Claim)</span><b>${res.claim.length}건</b><small>${fxText()[4]} · ${res.ok?won(res.totalClaimKRW):'—'}</small></div>
       <div class="kpi"><span>폐기 · B급 (Scrap)</span><b>${res.scrap.length}건</b><small>재판매 불가</small></div>
     </section>
     <div class="card">
@@ -848,7 +973,7 @@ function renderReturn(root) {
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>주문번호</th><th>공급처</th><th>SKU</th><th>옵션</th><th>수량</th><th>반품 상태</th><th>메모</th><th>자동 분류</th></tr></thead>
+          <thead><tr><th>주문번호</th><th>공급처</th><th>SKU</th><th>옵션</th><th>수량</th><th>${fxText()[3]}</th><th>${fxText()[2]}</th><th>반품 상태</th><th>메모</th><th>자동 분류</th></tr></thead>
           <tbody>
             ${S.returnRows.map((r, i) => {
               const cat = r.status === 'unopened' ? '정상 재입고' : r.status === 'used' ? '폐기/B급' : '공급처 클레임';
@@ -858,6 +983,8 @@ function renderReturn(root) {
                 <td><input data-ri="${i}" data-rk="sku" value="${E(r.sku)}" style="width:76px"></td>
                 <td><input data-ri="${i}" data-rk="option" value="${E(r.option)}"></td>
                 <td><input data-ri="${i}" data-rk="qty" value="${r.qty}" style="width:48px"></td>
+                <td><input data-ri="${i}" data-rk="refund" value="${E(r.refund??0)}" style="width:76px"></td>
+                <td>${currencySelect(r,`data-ri="${i}" data-rk="currency"`)}</td>
                 <td><select data-ri="${i}" data-rk="status">
                   <option value="defective" ${r.status === 'defective' ? 'selected' : ''}>불량/파손 (defective)</option>
                   <option value="wrong_item" ${r.status === 'wrong_item' ? 'selected' : ''}>오배송 (wrong_item)</option>
@@ -882,21 +1009,22 @@ function renderReturn(root) {
         </div>` : ''}
     </div>
   `;
+  fxBar(root,res);
   $('selRLang').onchange = e => { S.returnLang = e.target.value; saveSuiteState(); render(); };
   $('btnAddRet').onclick = () => { S.returnRows.push({ orderId: '#SH-880' + (S.returnRows.length + 1), supplier: 'Shenzhen Factory A', sku: '00124', option: 'Black / M', qty: 1, status: 'defective', note: '오염' }); saveSuiteState(); render(); };
-  $('btnDlRet').onclick = () => { downloadCsv('Returnfold_Classified.csv', [['주문번호', '공급처', 'SKU', '옵션', '수량', '상태', '분류'], ...S.returnRows.map(r => [r.orderId, r.supplier, r.sku, r.option, r.qty, r.status, r.status === 'unopened' ? 'Restock' : r.status === 'used' ? 'Scrap' : 'Supplier Claim'])]); toast('반품 분류표 CSV 저장 완료'); };
+  $('btnDlRet').onclick = () => { downloadCsv('Returnfold_Classified.csv', [['주문번호', '공급처', 'SKU', '옵션', '수량', '상태','메모','환불액/개','통화','환율','기준일','출처', '분류'], ...S.returnRows.map(r => [r.orderId, r.supplier, r.sku, r.option, r.qty, r.status,r.note,r.refund??0,r.currency,r.fxRate,r.fxDate,r.fxSource, r.status === 'unopened' ? 'Restock' : r.status === 'used' ? 'Scrap' : 'Supplier Claim'])]); toast('반품 분류표 CSV 저장 완료'); };
   $('fileReturn').onchange = async e => {
     try {
       const f = e.target.files[0]; if (!f) return;
       const rows = (await readTableFile(f)).slice(1).filter(r => r.length >= 6);
-      S.returnRows = rows.map(r => ({ orderId: String(r[0] || ''), supplier: String(r[1] || ''), sku: String(r[2] || ''), option: String(r[3] || ''), qty: numVal(r[4]) || 1, status: String(r[5] || 'defective').trim().toLowerCase(), note: String(r[6] || '') }));
+      S.returnRows = rows.map(r => ({ orderId: String(r[0] || ''), supplier: String(r[1] || ''), sku: String(r[2] || ''), option: String(r[3] || ''), qty: numVal(r[4]) || 1, status: String(r[5] || 'defective').trim().toLowerCase(), note: String(r[6] || ''), refund:numVal(r[7]), currency:String(r[8]||'KRW').trim().toUpperCase() }));
       saveSuiteState(); render(); toast(`'${f.name}' ${rows.length}건 불러오기 완료`);
     } catch (err) { toast('파일 오류: ' + err.message); }
   };
   root.querySelectorAll('[data-rcopy]').forEach(b => b.onclick = () => { copyText(res.claimsBySupplier[+b.dataset.rcopy].messages[S.returnLang], res.claimsBySupplier[+b.dataset.rcopy].supplier + ' 클레임'); });
   root.querySelectorAll('[data-ri]').forEach(el => el.onchange = e => {
     const i = +el.dataset.ri, k = el.dataset.rk;
-    S.returnRows[i][k] = k === 'qty' ? numVal(e.target.value) : e.target.value;
+    S.returnRows[i][k] = ['qty','refund'].includes(k) ? numVal(e.target.value) : e.target.value;
     saveSuiteState(); render();
   });
 }
@@ -907,6 +1035,203 @@ window.addEventListener('DOMContentLoaded', () => {
   $('btnReset').onclick = () => { S = DEFAULT_DATA(); saveSuiteState(); render(); toast('예시 데이터로 초기화했습니다.'); };
   window.addEventListener('hashchange', () => setTool(location.hash.replace('#', '')));
   setTool(location.hash.replace('#', '') || 'margin');
+});
+
+;
+// Shared by both offline entry points. Credentials live only in the open dialog.
+window.addEventListener('DOMContentLoaded', () => {
+  const app = !!$('langSel');
+  const selector = $('langSel') || $('suiteLangSel');
+  const tr = (ko,en,ja) => ({ko,en,ja}[selector.value] || ko);
+  const button = $('cloudOpen');
+  const label = () => button.textContent = tr('클라우드·API 연결','Cloud & API','クラウド・API接続');
+  selector.addEventListener('change',label);
+  label();
+  const hub = document.createElement('dialog');
+  hub.id = 'cloudHub';
+  hub.setAttribute('aria-labelledby','cloudTitle');
+  document.body.append(hub);
+  const key = 'orderfold_web_v6_state';
+  const local = () => JSON.parse(localStorage.getItem(key) || '{"state":{}}');
+  const field = (id,title,type='text',placeholder='') =>
+    `<label>${title}<input autocomplete="off" id="hub-${id}" type="${type}" placeholder="${placeholder}"></label>`;
+  const action = (name,title,primary=false) =>
+    `<button class="btn ${primary?'primary':'ghost'} small" data-action="${name}">${title}</button>`;
+  button.onclick = () => {
+    const safeRows = rows => Array.isArray(rows) && rows.every(r=>Array.isArray(r) && r.length===5 &&
+      r.every(x=>['string','number'].includes(typeof x) &&
+        !/[\p{Cc}\p{Cf}]|01[016789][ -]?\d{3,4}[ -]?\d{4}|\S+@\S+\.\S+|\d{6}-[1-4]\d{6}/u.test(x)));
+    const tabs = [tr('클라우드 백업','Cloud backup','クラウド保存'),tr('쇼핑몰 API','Store API','ストア API'),
+      tr('아침 요약 알림','Daily digest','朝のまとめ'),tr('라이선스 인증','License','ライセンス認証')];
+    const idle = tr('미인증','Unverified','未認証');
+    hub.innerHTML = `
+      <div class="row between"><h2 id="cloudTitle">${button.textContent}</h2>
+        <button class="btn ghost small" id="hub-close">${tr('닫기','Close','閉じる')}</button></div>
+      <p>${tr('로컬 기능은 인증 없이 무료입니다. 신뢰하는 Worker 주소만 입력하세요.',
+        'Local tools stay free. Use only a trusted Worker URL.','ローカル機能は無料です。信頼できる Worker URL のみ入力してください。')}</p>
+      ${location.protocol==='file:'?'<p>'+tr('클라우드 연결은 배포 사이트 또는 localhost에서 이용하세요.','Use the hosted site or localhost for cloud access.','クラウド接続は公開サイトまたは localhost で利用してください。')+'</p>':''}
+      <div role="tablist">${tabs.map((t,i)=>`<button class="btn small ghost" role="tab" id="tabHub${i}" aria-controls="hubPanel${i}">${t}</button>`).join('')}</div>
+      ${field('url','Worker URL','url','https://…')}
+      <div class="hub-grid">
+        ${field('workspace',tr('워크스페이스 ID','Workspace ID','ワークスペース ID'),'text','8–64 · A–Z, 0–9, _, -')}
+        ${field('token',tr('접속 토큰','Workspace token','接続トークン'),'password','24–256')}
+      </div>
+      <section role="tabpanel">
+        ${field('batch',tr('백업 이름','Backup name','保存名'))}
+        <label><input type="checkbox" id="hub-consent"> ${tr('급여·개인정보 제외, 발주·매핑만 동기화','Sync orders and mappings only, excluding payroll and personal data','給与・個人情報を除き、発注とマッピングのみ同期')}</label>
+        <div class="row">${action('backup',tr('백업','Back up','保存'),true)}${action('restore',tr('복원','Restore','復元'))}${action('delete',tr('삭제','Delete','削除'))}</div>
+      </section>
+      <section role="tabpanel">
+        <label>${tr('쇼핑몰','Store','ストア')}<select id="hub-mall"><option value="smartstore">SmartStore</option><option value="coupang">Coupang</option><option value="shopify">Shopify</option></select></label>
+        <div id="hub-credentials"></div>
+        ${action('mall',tr('읽기 전용 동기화','Read-only sync','読み取り専用で同期'),true)}
+      </section>
+      <section role="tabpanel">
+        <p>${tr('매일 오전 9시 (한국 시간)','Daily at 09:00 KST','毎朝 9 時（日本時間）')}</p>
+        <label>${tr('수신 채널','Channel','通知先')}<select id="hub-channel"><option value="telegram">Telegram</option><option value="slack">Slack</option></select></label>
+        ${field('target',tr('Telegram 채팅 ID 또는 Slack 웹훅 URL','Telegram chat ID or Slack webhook URL','Telegram チャット ID または Slack Webhook URL'),'password')}
+        <div class="row">${action('subscribe',tr('구독','Subscribe','登録'),true)}${action('unsubscribe',tr('구독 해제','Unsubscribe','解除'))}</div>
+      </section>
+      <section role="tabpanel">
+        ${field('license',tr('Polar 라이선스 키','Polar license key','Polar ライセンスキー'),'password')}
+        <div class="row">${action('verify',tr('인증','Verify','認証'),true)}<span class="pill" id="hub-badge">${idle}</span></div>
+      </section>
+      <p role="status" id="hub-result"></p>`;
+    const mallFields = {
+      smartstore:['accessToken'], coupang:['vendorId','accessKey','secretKey'], shopify:['shop','accessToken']
+    };
+    const labels = {
+      accessToken:tr('액세스 토큰','Access token','アクセストークン'),
+      vendorId:tr('판매자 ID','Vendor ID','販売者 ID'),
+      accessKey:tr('액세스 키','Access key','アクセスキー'),
+      secretKey:tr('시크릿 키','Secret key','シークレットキー'),
+      shop:tr('스토어 도메인','Store domain','ストアドメイン')
+    };
+    $('hub-mall').onchange = () => {
+      $('hub-credentials').innerHTML = mallFields[$('hub-mall').value].map(k=>
+        field(k,labels[k],['shop','vendorId'].includes(k)?'text':'password',k==='shop'?'store.myshopify.com':'')).join('');
+    };
+    $('hub-mall').onchange();
+    $('hub-batch').value='orderfold';
+    const result = $('hub-result');
+    const badge = $('hub-badge');
+    const panels = [...hub.querySelectorAll('[role=tabpanel]')];
+    const buttons = [...hub.querySelectorAll('[role=tab]')];
+    buttons.forEach((tab,i)=>{
+      panels[i].id = 'hubPanel'+i;
+      panels[i].setAttribute('aria-labelledby',tab.id);
+      tab.onclick = () => {
+        buttons.forEach((b,j)=>{
+          b.setAttribute('aria-selected',i===j);
+          panels[j].hidden = i!==j;
+        });
+        result.textContent='';
+      };
+      tab.onkeydown = e => {
+        if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
+        const next = buttons[(i+(e.key==='ArrowRight'?1:3))%4];
+        next.focus(); next.click();
+      };
+    });
+    buttons[0].click();
+    const controller = new AbortController();
+    hub.onclose = () => {
+      if (!hub.open) {controller.abort(); hub.replaceChildren();}
+    };
+    $('hub-close').onclick = () => hub.close();
+    const value = name => $('hub-'+name).value.trim();
+    hub.oninput = ({target}) => {
+      if (['hub-url','hub-workspace','hub-token','hub-license'].includes(target.id)) badge.textContent=idle;
+      if (target.id==='hub-url' || target.id==='hub-workspace') $('hub-consent').checked=false;
+      result.textContent='';
+    };
+    const invalid = tr('입력값과 연결 설정을 확인하세요.','Check your inputs and connection settings.','入力内容と接続設定を確認してください。');
+    const done = tr('완료','Done','完了');
+    const required = name => {
+      const v = value(name);
+      if (!v) throw Error(invalid);
+      return v;
+    };
+    async function run(op) {
+      const url = new URL(required('url'));
+      if (url.username || url.password || url.search || url.hash ||
+          (url.protocol!=='https:' && !(url.protocol==='http:' && ['localhost','127.0.0.1'].includes(url.hostname)))) throw Error(invalid);
+      const headers = {'Content-Type':'application/json'};
+      if (op!=='verify' || value('workspace') || value('token')) {
+        headers['X-Workspace-Id']=required('workspace');
+        headers.Authorization='Bearer '+required('token');
+      }
+      let method='POST', path, body;
+      if (['backup','restore','delete'].includes(op)) {
+        if (!$('hub-consent').checked) throw Error('consent');
+        const batch=required('batch');
+        if (!safeRows([[batch,'','','','']])) throw Error('private');
+        path=op==='backup' ? 'sync' : 'sync?batch='+encodeURIComponent(batch);
+        method={backup:'PUT',restore:'GET',delete:'DELETE'}[op];
+        if (op==='backup') {
+          const data = app ? state : local().state;
+          if (!data.orders?.length) throw Error('empty');
+          const payload={orders:data.orders,mappings:data.aliases||[]};
+          if (!safeRows(payload.orders) || !safeRows(payload.mappings)) throw Error('private');
+          body={batch,payload,expectedVersion:0};
+        }
+        if (op==='delete' && !confirm(tr('클라우드 백업을 삭제할까요?','Delete the cloud backup?','クラウドの保存内容を削除しますか？'))) return '';
+      } else if (op==='mall') {
+        const platform=value('mall');
+        const credentials=Object.fromEntries(mallFields[platform].map(k=>[k,required(k)]));
+        path='malls/sync';
+        body={platform,credentials,readOnly:true};
+      } else if (op==='verify') {
+        path='license/verify'; body={licenseKey:required('license')};
+        badge.textContent=idle;
+      } else {
+        path='digest/subscribe'; body={channel:value('channel'),optIn:op==='subscribe',target:op==='subscribe'?required('target'):undefined};
+      }
+      const send = () => fetch(url.href.replace(/\/$/,'')+'/api/'+path, {
+        method,headers,body:JSON.stringify(body),credentials:'omit',redirect:'error',
+        referrerPolicy:'no-referrer',signal:controller.signal
+      });
+      let response=await send();
+      let data=response.status===204 ? {} : await response.json();
+      if (response.status===409 && op==='backup' && Number.isInteger(data.currentVersion) && !controller.signal.aborted) {
+        if (!confirm(tr('같은 이름의 백업을 교체할까요?','Replace the existing backup?','既存のバックアップを置き換えますか？'))) return '';
+        body.expectedVersion=data.currentVersion;
+        response=await send();
+        data=await response.json();
+      }
+      if (!response.ok || data.ok===false || controller.signal.aborted) throw Error(invalid);
+      if (op==='verify') {
+        badge.textContent=data.valid===true ? tr('인증 완료','Verified','認証済み') : idle;
+        return badge.textContent;
+      }
+      if (op==='mall') {
+        return done+' · '+tr('가져온 주문','Fetched','取得件数')+' '+data.fetched+
+          ' · '+tr('유효 수량','Active quantity','有効数量')+' '+data.activeNetQty;
+      }
+      if (op==='restore') {
+        const {orders,mappings} = data.payload;
+        if (!safeRows(orders) || !safeRows(mappings)) throw Error(invalid);
+        if (!confirm(tr('현재 발주와 매핑을 교체할까요?','Replace current orders and mappings?','現在の発注とマッピングを置き換えますか？'))) return '';
+        const saved=local();
+        saved.state={...(app?state:saved.state),orders,aliases:mappings,checks:[],sent:[],proof:false,prior:''};
+        localStorage.setItem(key,JSON.stringify(saved));
+        if (app) {loadLocalState(); render();}
+      }
+      return done;
+    }
+    hub.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{
+      const controls = hub.querySelectorAll('button:not(#hub-close),input,select');
+      controls.forEach(el=>el.disabled=true);
+      result.textContent='…';
+      try {result.textContent=await run(b.dataset.action);}
+      catch (error) {
+        result.textContent = error.message==='consent' ? tr('동기화에 동의해 주세요.','Consent is required.','同期への同意が必要です。') :
+          error.message==='private' ? tr('발주·매핑에서 개인정보나 잘못된 값을 제거하세요.','Remove personal data or invalid fields first.','個人情報や不正な値を削除してください。') :
+          error.message==='empty' ? tr('저장된 발주가 없습니다.','No saved orders.','保存された発注がありません。') : invalid;
+      } finally {controls.forEach(el=>el.disabled=false);}
+    });
+    hub.showModal();
+  };
 });
 </script>
 </body>

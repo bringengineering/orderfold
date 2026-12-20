@@ -42,27 +42,7 @@ function runOrderfold(input) {
     groups.get(k).n += +n;
   });
 
-  const rows = [  {
-    name: 'marginfold_calculate',
-    description: 'Calculate exact net profit and margin (%) per SKU after marketplace fee, COGS, shipping, ads, returns, and VAT. Flags loss-making SKUs.',
-    inputSchema: { type: 'object', properties: { rows: { type: 'array' }, includeVat: { type: 'boolean' } }, required: ['rows'] }
-  },
-  {
-    name: 'billfold_reconcile',
-    description: 'Reconcile supplier statements against bank deposits/tax invoices to detect exact differences, unpaid bills, or missing statements.',
-    inputSchema: { type: 'object', properties: { statements: { type: 'array' }, deposits: { type: 'array' } }, required: ['statements', 'deposits'] }
-  },
-  {
-    name: 'shiftfold_payroll',
-    description: 'Deterministic weekly payroll & Korean statutory holiday pay (주휴수당) calculator for part-time/hourly staff.',
-    inputSchema: { type: 'object', properties: { rows: { type: 'array' }, taxPct: { type: 'number' } }, required: ['rows'] }
-  },
-  {
-    name: 'returnfold_classify',
-    description: 'Classify e-commerce returns into Restock, Scrap, or Supplier Claim and generate EN/ZH(1688)/KO supplier claim messages.',
-    inputSchema: { type: 'object', properties: { rows: { type: 'array' } }, required: ['rows'] }
-  }
-];
+  const rows = [];
   for (const g of groups.values()) {
     if (!s.ignore && !stock.has(g.k)) fail('stock', -1, `${g.item.join(' / ')} missing in stock`);
     const avail = s.ignore ? 0 : (stock.get(g.k) || 0);
@@ -96,6 +76,82 @@ function runOrderfold(input) {
   };
 }
 
+// BEGIN SUITE FX
+const fxCodes = ['KRW','USD','JPY','CNY'];
+function fxRows(rows, rates, fallback) {
+  const missing = new Set();
+  const items = rows.map(row => {
+    const currency = row.currency || fallback || 'KRW';
+    const raw = currency === 'KRW' ? 1 : rates?.[currency];
+    const rate = typeof raw === 'number' || typeof raw === 'string' ? Number(raw) : NaN;
+    const valid = fxCodes.includes(currency) && Number.isFinite(rate) && rate > 0;
+    if (!valid) missing.add(currency);
+    return {...row, currency, fxRate: valid ? rate : null};
+  });
+  return {items, warning: missing.size ? 'FX_REQUIRED: ' + [...missing].join(', ') : ''};
+}
+function toWon(row, amount) {
+  const value = Number(amount) || 0;
+  if (row.currency === 'KRW') return value;
+  return row.fxRate === null ? null : Math.round(value * row.fxRate / (row.currency === 'JPY' ? 100 : 1));
+}
+function calcMargin(rows, includeVat = true, rates, currency) {
+  const fx = fxRows(rows, rates, currency);
+  let totRev = 0, totCost = 0, totProfit = 0, lossCount = 0;
+  const items = fx.items.map(r => {
+    const costKRW = toWon(r, r.cost);
+    const qty = +r.qty || 0;
+    const rev = (+r.price || 0) * qty;
+    const fee = Math.round(rev * ((+r.feePct || 0) / 100));
+    if (costKRW === null) return {...r, rev, fee, costKRW, profit:null, pct:null, isLoss:null, vat:null};
+    const vat = includeVat ? Math.round((rev - costKRW * qty) / 11) : 0;
+    const unitCost = (costKRW + (+r.ship || 0) + (+r.ad || 0) + (+r.ret || 0)) * qty;
+    const profit = rev - fee - unitCost - vat;
+    const pct = rev > 0 ? +(profit / rev * 100).toFixed(1) : 0;
+    totRev += rev; totCost += fee + unitCost + vat; totProfit += profit;
+    if (profit <= 0) lossCount++;
+    return { ...r, costKRW, rev, fee, vat, profit, pct, isLoss: profit <= 0 };
+  });
+  if (fx.warning) return {ok:false, warning:fx.warning, items, totRev:null, totCost:null, totProfit:null, totalProfit:null, avgPct:null, lossCount:null};
+  return { ok:true, totalProfit:totProfit, items, totRev, totCost, totProfit, avgPct: totRev > 0 ? +(totProfit / totRev * 100).toFixed(1) : 0, lossCount };
+}
+
+function classifyReturns(rows, rates, currency) {
+  const fx = fxRows(rows, rates, currency);
+  const restock = [], scrap = [], claim = [];
+  fx.items.forEach(r => {
+    r.refundKRW = toWon(r, r.refund ?? r.amount ?? r.refundAmount);
+    if (r.status === 'unopened') restock.push(r);
+    else if (r.status === 'used') scrap.push(r);
+    else claim.push(r);
+  });
+  const bySupplier = new Map();
+  claim.forEach(r => { if (!bySupplier.has(r.supplier)) bySupplier.set(r.supplier, []); bySupplier.get(r.supplier).push(r); });
+  const claimsBySupplier = [...bySupplier.entries()].map(([supplier, items]) => {
+    const total = items.reduce((a, x) => a + Number(x.qty ?? 1), 0);
+    const en = `Hi ${supplier},\nWe received ${total} defective/wrong-item return(s) requiring refund/replacement:\n` +
+      items.map(x => `- ${x.sku} (${x.option}) x${x.qty} [${x.status}: ${x.note}] (Order ${x.orderId})`).join('\n') +
+      `\nPlease confirm credit note or replacement schedule. Thank you.`;
+    const zh = `${supplier} 您好，本次收到 ${total} 件不良/错发退货，需申请退款或补发：\n` +
+      items.map(x => `- 货号 ${x.sku} (${x.option}) x${x.qty} [${x.note}] (订单 ${x.orderId})`).join('\n') +
+      `\n请确认处理方案，谢谢！`;
+    const ko = `${supplier} 담당자님, 불량/오배송 반품 ${total}건 환불·교환 요청드립니다:\n` +
+      items.map(x => `- ${x.sku} (${x.option}) ${x.qty}개 [${x.note}] (주문 ${x.orderId})`).join('\n') +
+      `\n확인 부탁드립니다.`;
+    return { supplier, total, items, messages: { en, zh, ko } };
+  });
+  const totalClaimKRW = fx.warning ? null : claim.reduce((sum,r) => sum + r.refundKRW * Number(r.qty ?? 1), 0);
+  return {ok: !fx.warning, warning:fx.warning, totalClaimKRW, restock, scrap, claim, claimsBySupplier,
+    counts:{restock:restock.length, scrap:scrap.length, claim:claim.length}};
+
+}
+
+// END SUITE FX
+const fxSchema = {
+  currency:{type:'string', enum:fxCodes, description:'Default for rows without currency'},
+  fxRates:{type:'object', description:'KRW per USD, 100 JPY, or CNY. Required for foreign amounts.',
+    properties:Object.fromEntries(fxCodes.slice(1).map(c=>[c,{type:'number',exclusiveMinimum:0}]))}
+};
 const TOOLS = [
   {
     name: 'orderfold_calculate',
@@ -127,7 +183,7 @@ const TOOLS = [
   {
     name: 'marginfold_calculate',
     description: 'Calculate exact net profit and margin (%) per SKU after marketplace fee, COGS, shipping, ads, returns, and VAT. Flags loss-making SKUs.',
-    inputSchema: { type: 'object', properties: { rows: { type: 'array' }, includeVat: { type: 'boolean' } }, required: ['rows'] }
+    inputSchema: { type: 'object', properties: { ...fxSchema, rows: { type:'array', items:{type:'object',properties:{currency:fxSchema.currency, cost:{type:'number',description:'Per unit in row currency'}}} }, includeVat: { type: 'boolean' } }, required: ['rows'] }
   },
   {
     name: 'billfold_reconcile',
@@ -142,7 +198,7 @@ const TOOLS = [
   {
     name: 'returnfold_classify',
     description: 'Classify e-commerce returns into Restock, Scrap, or Supplier Claim and generate EN/ZH(1688)/KO supplier claim messages.',
-    inputSchema: { type: 'object', properties: { rows: { type: 'array' } }, required: ['rows'] }
+    inputSchema: { type: 'object', properties: { ...fxSchema, rows: { type:'array', items:{type:'object',properties:{currency:fxSchema.currency, refund:{type:'number',description:'Per unit in row currency'}}} } }, required: ['rows'] }
   }
 ];
 
@@ -162,7 +218,7 @@ rl.on('line', line => {
       result: {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'orderfold-mcp', version: '6.0.0' }
+        serverInfo: { name: 'orderfold-mcp', version: '9.0.0' }
       }
     });
   }
@@ -175,15 +231,7 @@ rl.on('line', line => {
     const args = params?.arguments || {};
     let payload;
     if (name === 'marginfold_calculate') {
-      const incVat = args.includeVat !== false;
-      const items = (args.rows || []).map(r => {
-        const rev = (+r.price || 0) * (+r.qty || 0);
-        const fee = Math.round(rev * ((+r.feePct || 0) / 100));
-        const vat = incVat ? Math.round((rev - (+r.cost || 0) * (+r.qty || 0)) / 11) : 0;
-        const profit = rev - fee - ((+r.cost || 0) + (+r.ship || 0) + (+r.ad || 0) + (+r.ret || 0)) * (+r.qty || 0) - vat;
-        return { name: r.name, rev, profit, isLoss: profit <= 0 };
-      });
-      payload = { ok: true, totalProfit: items.reduce((a, x) => a + x.profit, 0), lossCount: items.filter(x => x.isLoss).length, items };
+      payload = calcMargin(args.rows || [], args.includeVat !== false, args.fxRates, args.currency);
     } else if (name === 'billfold_reconcile') {
       const m = new Map();
       const add = (v, k, amt) => { if (!m.has(v)) m.set(v, { vendor: v, stmt: 0, dep: 0 }); m.get(v)[k] += +amt || 0; };
@@ -203,9 +251,7 @@ rl.on('line', line => {
       });
       payload = { ok: true, totalNet: items.reduce((a, x) => a + x.net, 0), items };
     } else if (name === 'returnfold_classify') {
-      const restock = [], scrap = [], claim = [];
-      (args.rows || []).forEach(r => { if (r.status === 'unopened') restock.push(r); else if (r.status === 'used') scrap.push(r); else claim.push(r); });
-      payload = { ok: true, counts: { restock: restock.length, scrap: scrap.length, claim: claim.length }, restock, scrap, claim };
+      payload = classifyReturns(args.rows || [], args.fxRates, args.currency);
     } else {
       const out = runOrderfold(args);
       payload = name === 'orderfold_validate' ? { ok: out.ok, issueCount: out.issues.length, issues: out.issues } : out;
