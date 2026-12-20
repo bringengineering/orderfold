@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orderfold Suite — 5-in-1 무료 비즈니스 자동화 작업실</title>
@@ -106,6 +107,28 @@ button,input,select,textarea{font-family:inherit}
 .of-seg button:hover{color:var(--of-ink)}
 .of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
 
+#suiteReport{display:none}
+@media print{
+  @page orderfoldReport{size:A4 portrait;margin:15mm 12mm}
+  body.suite{page:orderfoldReport;background:white;color:#141214;margin:0}
+  body.suite > :not(#suiteReport){display:none!important}
+  #suiteReport{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  #suiteReport header{display:flex;justify-content:space-between;border-top:3pt solid #E62E3D;padding-top:3mm;font-size:10pt;font-weight:600}
+  #suiteReport h1{font-size:19pt;margin:5mm 0}
+  #suiteReport .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:none;border-radius:0;break-inside:avoid;margin-bottom:5mm}
+  #suiteReport .kpi{padding:3mm}
+  #suiteReport .kpi b{font-size:11pt}
+  #suiteReport .kpi span,#suiteReport .kpi small{font-size:8pt;color:#141214}
+  #suiteReport h4{break-after:avoid;margin:5mm 0 2mm}
+  #suiteReport table{white-space:normal;table-layout:fixed;font-size:8pt;line-height:1.4}
+  #suiteReport thead{display:table-header-group}
+  #suiteReport tr{break-inside:avoid}
+  #suiteReport th,#suiteReport td{position:static;padding:2mm 1mm;border-bottom:0.5pt solid #CDC9CA;vertical-align:top}
+  #suiteReport th{font-size:8pt;color:#141214;border-block:1pt solid #141214}
+  #suiteReport th:first-child{width:17%}
+  #suiteReport .pill{display:inline;font-size:inherit;padding:0}
+}
+
 .stripe-bar{height:3px;width:100%;background:var(--of-mesh)}
 .topbar{background:var(--of-surface);border-bottom:1px solid var(--of-line);padding:12px 24px;position:sticky;top:0;z-index:20}
 .topbar-inner{width:min(1180px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -153,7 +176,7 @@ footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;b
 @media(max-width:780px){.kpi-strip{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
+<body class="suite">
 <div class="stripe-bar"></div>
 <header class="topbar">
   <div class="topbar-inner">
@@ -190,8 +213,14 @@ footer{text-align:center;color:var(--of-ink-muted);font-size:12px;padding:24px;b
 
 <main class="wrap" id="suiteView"></main>
 
+<article id="suiteReport">
+  <header><span>Orderfold Suite</span><time></time></header>
+  <h1></h1>
+  <div id="reportData"></div>
+</article>
+
 <footer>
-  <span id="suiteFoot">Orderfold Suite v7.5 (5-in-1) · 모든 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 계산됩니다.</span> · <a href="index.html" style="color:var(--of-accent);font-weight:600">메인으로</a>
+  <span id="suiteFoot">Orderfold Suite v8 (5-in-1) · 모든 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 계산됩니다.</span> · <a href="index.html" style="color:var(--of-accent);font-weight:600">메인으로</a>
 </footer>
 
 <div id="toast" role="status"></div>
@@ -294,7 +323,7 @@ async function crypt(data,password,decode=false){
 'use strict';
 
 // ============================================================
-// Orderfold Suite v7.5 — Production 5-in-1 Deterministic Engines
+// Orderfold Suite v8 — Production 5-in-1 Deterministic Engines
 // Marginfold · Billfold · Shiftfold · Returnfold
 // Features: .xlsx / .csv (UTF-8 & EUC-KR) Upload + localStorage
 //           + KO/EN/JA UI + CSV Export + One-Click Copy + Agent API
@@ -302,7 +331,7 @@ async function crypt(data,password,decode=false){
 
 const $ = id => document.getElementById(id);
 const E = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const won = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + (suiteLang === 'en' ? ' KRW' : suiteLang === 'ja' ? '円' : '원');
+const won = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + (suiteLang === 'en' ? ' KRW' : suiteLang === 'ja' ? 'ウォン' : '원');
 const numVal = v => { const n = Number(String(v ?? '').replace(/[,원円$%\s]/g, '')); return Number.isFinite(n) ? n : 0; };
 
 const LS_SUITE_KEY = 'orderfold_suite_v75_state';
@@ -310,9 +339,9 @@ const LS_SUITE_LANG = 'orderfold_suite_v75_lang';
 let suiteLang = localStorage.getItem(LS_SUITE_LANG) || 'ko';
 
 const S_I18N = {
-  ko: { nav1:'1. 발주·재고', nav2:'2. 순마진·정산', nav3:'3. 명세서 대조', nav4:'4. 급여·주휴수당', nav5:'5. 반품·클레임', pdf:'무료 가이드 PDF', pro:'Pro 팩 ($19)', reset:'예시 초기화', upload:'CSV · 엑셀 올리기', foot:'Orderfold Suite v7.5 (5-in-1) · 모든 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 계산됩니다.' },
-  en: { nav1:'1. Orders & PO', nav2:'2. Net Margin', nav3:'3. Invoice Match', nav4:'4. Payroll', nav5:'5. Returns & Claims', pdf:'Free Guide PDF', pro:'Pro Pack ($19)', reset:'Reset Demo', upload:'Upload CSV / XLSX', foot:'Orderfold Suite v7.5 (5-in-1) · 100% Client-Side. Your data never leaves your browser.' },
-  ja: { nav1:'1. 発注・在庫', nav2:'2. 純利益精算', nav3:'3. 明細照合', nav4:'4. 給与・週休', nav5:'5. 返品クレーム', pdf:'無料ガイドPDF', pro:'Proパック ($19)', reset:'デモ初期化', upload:'CSV・Excel読込', foot:'Orderfold Suite v7.5 (5-in-1) · 外部サーバー送信0%、ブラウザ内のみで計算します。' }
+  ko: { print:'인쇄 / PDF 저장', sample:'샘플 CSV 받기', titles:{margin:'손익 정산서',bill:'거래대조 확인서',shift:'급여명세서',return:'반품·클레임 보고서'}, nav1:'1. 발주·재고', nav2:'2. 순마진·정산', nav3:'3. 명세서 대조', nav4:'4. 급여·주휴수당', nav5:'5. 반품·클레임', pdf:'무료 가이드 PDF', pro:'Pro 팩 ($19)', reset:'예시 초기화', upload:'CSV · 엑셀 올리기', foot:'Orderfold Suite v8 (5-in-1) · 모든 데이터는 외부 서버로 전송되지 않고 내 브라우저 안에서만 계산됩니다.' },
+  en: { print:'Print / PDF', sample:'Download sample CSV', titles:{margin:'Profit & Loss Statement',bill:'Invoice Reconciliation',shift:'Payroll Statement',return:'Returns & Claims Report'}, nav1:'1. Orders & PO', nav2:'2. Net Margin', nav3:'3. Invoice Match', nav4:'4. Payroll', nav5:'5. Returns & Claims', pdf:'Free Guide PDF', pro:'Pro Pack ($19)', reset:'Reset Demo', upload:'Upload CSV / XLSX', foot:'Orderfold Suite v8 (5-in-1) · 100% Client-Side. Your data never leaves your browser.' },
+  ja: { print:'印刷 / PDF保存', sample:'サンプルCSVをダウンロード', titles:{margin:'損益精算書',bill:'取引照合確認書',shift:'給与明細書',return:'返品・クレーム報告書'}, nav1:'1. 発注・在庫', nav2:'2. 純利益精算', nav3:'3. 明細照合', nav4:'4. 給与・週休', nav5:'5. 返品クレーム', pdf:'無料ガイドPDF', pro:'Proパック ($19)', reset:'デモ初期化', upload:'CSV・Excel読込', foot:'Orderfold Suite v8 (5-in-1) · 外部サーバー送信0%、ブラウザ内のみで計算します。' }
 };
 
 function toast(msg) {
@@ -532,6 +561,72 @@ function applyLangChrome() {
   $('suiteLangSel').value = suiteLang;
 }
 
+// Keep sample files independent of the current workspace and in importer column order.
+const sampleFormats = {
+  fileMargin: ['Marginfold', 'marginRows', '상품명,판매가,수량,수수료%,원가,택배비,광고비,반품비', 'name price qty feePct cost ship ad ret'],
+  fileStmt: ['Billfold_Statements', 'billStatements', '거래처,일자,금액', 'vendor date amount'],
+  fileDep: ['Billfold_Deposits', 'billDeposits', '거래처,일자,금액', 'vendor date amount'],
+  fileShift: ['Shiftfold', 'shiftRows', '직원,시급,주 근무시간,연장시간,야간시간,개근(1/0)', 'name wage weekHours otHours nightHours fullAttend'],
+  fileReturn: ['Returnfold', 'returnRows', '주문번호,공급처,SKU,옵션,수량,상태,메모', 'orderId supplier sku option qty status note']
+};
+
+function addReportActions(root) {
+  const t = S_I18N[suiteLang] || S_I18N.ko;
+  document.documentElement.lang = suiteLang;
+  for (const input of root.querySelectorAll('input[type=file]')) {
+    const [name, key, headers, fields] = sampleFormats[input.id];
+    const button = document.createElement('button');
+    button.className = 'btn ghost small';
+    button.textContent = t.sample;
+    button.dataset.sample = input.id;
+    button.onclick = () => {
+      const columns = fields.split(' ');
+      const rows = DEFAULT_DATA()[key].map(row => columns.map(k => k === 'fullAttend' ? Number(row[k]) : row[k]));
+      downloadCsv(name + '_Sample.csv', [headers.split(','), ...rows]);
+    };
+    input.closest('label').before(button);
+  }
+  const exportButton = root.querySelector('button[id^=btnDl]');
+  const actions = document.createElement('div');
+  actions.className = 'row';
+  exportButton.replaceWith(actions);
+  const printButton = document.createElement('button');
+  printButton.className = 'btn small';
+  printButton.id = 'btnPrint';
+  printButton.textContent = t.print;
+  printButton.onclick = () => window.print();
+  actions.append(exportButton, printButton);
+}
+
+// Build a static snapshot for both the toolbar and Ctrl+P. No scroll containers or editable fields.
+window.addEventListener('beforeprint', () => {
+  const root = $('suiteView');
+  const report = $('suiteReport');
+  const t = S_I18N[suiteLang] || S_I18N.ko;
+  const brand = root.querySelector('h2').textContent.split(' · ')[0];
+  report.querySelector('h1').textContent = brand + ' ' + t.titles[currentTool];
+  report.querySelector('time').textContent = new Date().toLocaleDateString(suiteLang, {dateStyle:'long'});
+  const data = $('reportData');
+  data.replaceChildren(root.querySelector('.kpi-strip').cloneNode(true));
+  for (const source of root.querySelectorAll('table')) {
+    const heading = source.closest('.subbox')?.querySelector('h4');
+    if (heading) data.append(heading.cloneNode(true));
+    const table = source.cloneNode(true);
+    const controls = source.querySelectorAll('input,select');
+    table.querySelectorAll('input,select').forEach((copy, i) => {
+      const field = controls[i];
+      const value = field.type === 'checkbox' ? (field.checked ? 'O' : 'X')
+        : field.selectedOptions?.[0]?.textContent ?? field.value;
+      copy.replaceWith(document.createTextNode(value));
+    });
+    if (source === root.querySelector('table') && ['bill','shift'].includes(currentTool)) {
+      for (const row of table.rows) row.deleteCell(-1);
+    }
+    data.append(table);
+  }
+});
+window.addEventListener('afterprint', () => $('reportData').replaceChildren());
+
 function render() {
   applyLangChrome();
   const root = $('suiteView');
@@ -539,6 +634,7 @@ function render() {
   else if (currentTool === 'bill') renderBill(root);
   else if (currentTool === 'shift') renderShift(root);
   else renderReturn(root);
+  addReportActions(root);
 }
 
 function renderMargin(root) {

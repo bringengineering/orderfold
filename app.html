@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orderfold — 발주 작업실</title>
@@ -105,6 +106,28 @@ button,input,select,textarea{font-family:inherit}
 .of-seg button{border:none;background:transparent;color:var(--of-ink-sub);padding:5px 11px;border-radius:var(--of-radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;transition:.12s}
 .of-seg button:hover{color:var(--of-ink)}
 .of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
+
+#suiteReport{display:none}
+@media print{
+  @page orderfoldReport{size:A4 portrait;margin:15mm 12mm}
+  body.suite{page:orderfoldReport;background:white;color:#141214;margin:0}
+  body.suite > :not(#suiteReport){display:none!important}
+  #suiteReport{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  #suiteReport header{display:flex;justify-content:space-between;border-top:3pt solid #E62E3D;padding-top:3mm;font-size:10pt;font-weight:600}
+  #suiteReport h1{font-size:19pt;margin:5mm 0}
+  #suiteReport .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:none;border-radius:0;break-inside:avoid;margin-bottom:5mm}
+  #suiteReport .kpi{padding:3mm}
+  #suiteReport .kpi b{font-size:11pt}
+  #suiteReport .kpi span,#suiteReport .kpi small{font-size:8pt;color:#141214}
+  #suiteReport h4{break-after:avoid;margin:5mm 0 2mm}
+  #suiteReport table{white-space:normal;table-layout:fixed;font-size:8pt;line-height:1.4}
+  #suiteReport thead{display:table-header-group}
+  #suiteReport tr{break-inside:avoid}
+  #suiteReport th,#suiteReport td{position:static;padding:2mm 1mm;border-bottom:0.5pt solid #CDC9CA;vertical-align:top}
+  #suiteReport th{font-size:8pt;color:#141214;border-block:1pt solid #141214}
+  #suiteReport th:first-child{width:17%}
+  #suiteReport .pill{display:inline;font-size:inherit;padding:0}
+}
 
 
 /* Top Signature Stripe Accent Bar (3px) + Clean White App Header */
@@ -1401,7 +1424,7 @@ function renderRepeat(view, res, t) {
   view.innerHTML = `
     <div class="card">
       <div class="row between">
-        <div><h2>${E(t.repeatTitle)}</h2><p class="hint">오전에 확정한 주문을 제외하고 순수 추가분만 자동 계산합니다.</p></div>
+        <div><h2>${E(t.repeatTitle)} <span class="badge pro">PRO</span></h2><p class="hint">오전에 확정한 주문을 제외하고 순수 추가분만 자동 계산합니다.</p></div>
         <div class="row"><button class="btn primary" id="btnStartPmDemo">오후 누적 예시 바로 비교</button><button class="btn dark" id="btnStartPmReal">내 오후 엑셀 연결</button></div>
       </div>
       ${state.ledger.length ? `<h3 style="margin-top:16px">확정된 회차 (${state.ledger.length}건)</h3><div class="table-wrap"><table><thead><tr><th>회차 ID</th><th>판매처</th><th>재고 기준</th><th>주문행</th><th>시각</th></tr></thead><tbody>${state.ledger.map(b => `<tr><td><strong>${E(b.id)}</strong></td><td>${E(b.channel)}</td><td>${E(b.basis)}</td><td>${b.orders.length}행</td><td>${E(b.time || '-')}</td></tr>`).join('')}</tbody></table></div>`

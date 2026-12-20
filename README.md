@@ -38,14 +38,6 @@ Works out of the box with **Claude Desktop, Claude Code, Cursor, Codex, and Wind
 
 ---
 
-### Run with Docker (MCP over stdio)
-```bash
-docker build -t orderfold-mcp .
-```
-```json
-{ "mcpServers": { "orderfold": { "command": "docker", "args": ["run", "-i", "--rm", "orderfold-mcp"] } } }
-```
-
 ## Free Guide PDF & Enterprise B2B Pipelines
 - **Free 4-Page Practical Guide PDF:** https://bringengineering.github.io/orderfold/Orderfold-AI-Guide.pdf
 - **Pro Pack ($19 one-time):** 5-in-1 Excel/CSV templates + n8n automation workflow JSON + 4P Guide PDF + lifetime updates.

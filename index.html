@@ -131,6 +131,28 @@ button,input,select,textarea{font-family:inherit}
 .of-seg button:hover{color:var(--of-ink)}
 .of-seg button.on{background:#fff;color:var(--of-ink);box-shadow:0 1px 3px rgba(10,37,64,.1)}
 
+#suiteReport{display:none}
+@media print{
+  @page orderfoldReport{size:A4 portrait;margin:15mm 12mm}
+  body.suite{page:orderfoldReport;background:white;color:#141214;margin:0}
+  body.suite > :not(#suiteReport){display:none!important}
+  #suiteReport{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  #suiteReport header{display:flex;justify-content:space-between;border-top:3pt solid #E62E3D;padding-top:3mm;font-size:10pt;font-weight:600}
+  #suiteReport h1{font-size:19pt;margin:5mm 0}
+  #suiteReport .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:none;border-radius:0;break-inside:avoid;margin-bottom:5mm}
+  #suiteReport .kpi{padding:3mm}
+  #suiteReport .kpi b{font-size:11pt}
+  #suiteReport .kpi span,#suiteReport .kpi small{font-size:8pt;color:#141214}
+  #suiteReport h4{break-after:avoid;margin:5mm 0 2mm}
+  #suiteReport table{white-space:normal;table-layout:fixed;font-size:8pt;line-height:1.4}
+  #suiteReport thead{display:table-header-group}
+  #suiteReport tr{break-inside:avoid}
+  #suiteReport th,#suiteReport td{position:static;padding:2mm 1mm;border-bottom:0.5pt solid #CDC9CA;vertical-align:top}
+  #suiteReport th{font-size:8pt;color:#141214;border-block:1pt solid #141214}
+  #suiteReport th:first-child{width:17%}
+  #suiteReport .pill{display:inline;font-size:inherit;padding:0}
+}
+
 body{background:var(--of-surface);overflow-x:hidden}
 .wrap{width:min(1120px,92%);margin:0 auto;position:relative;z-index:2}
 
@@ -690,7 +712,7 @@ dialog::backdrop{background:rgba(3,34,74,.6)}
       <details open><summary>고객 주문 파일이 정말 외부 서버에 저장되지 않나요?</summary><p>네. 오더폴드는 100% 사용자 브라우저 안에서만 엑셀을 읽고 계산합니다. 파일을 연 뒤 인터넷 연결을 끊어도 그대로 작동하며, 전화번호나 이메일 등 개인정보가 포함되면 경고를 띄웁니다.</p></details>
       <details><summary>스마트스토어·카페24·Shopify 원본 엑셀을 그대로 올려도 되나요?</summary><p>네. 여러 열이 섞인 원본 엑셀을 그대로 올리면 주문행ID·거래처·상품코드·옵션·수량 5개 열을 자동으로 찾아 미리보기로 보여줍니다. 앞자리 0이 포함된 품번(00124)도 유지됩니다.</p></details>
       <details><summary>중국 1688이나 해외 거래처에 보낼 발주문도 만들 수 있나요?</summary><p>네. 작업실 3단계에서 발주문 언어를 한국어·English·中文·日本語 중 선택하면 수량이 반영된 거래처별 메시지가 바로 생성됩니다.</p></details>
-      <details><summary>ZIP 일괄 저장이나 오후 추가발주 비교도 무료인가요?</summary><p>네. 웹 작업실의 모든 기능은 키 입력이나 결제 없이 바로 쓰실 수 있습니다. $19 프로 팩은 실전 템플릿과 자동화 워크플로우 묶음입니다.</p></details>
+      <details><summary>Pro 기능은 결제 전에 먼저 테스트해 볼 수 있나요?</summary><p>네. 작업실 우측 상단 업그레이드 버튼에서 내부 체험 키(OF-PRO-2026-DEMO)를 입력하면 ZIP 일괄 저장과 오후 추가발주 비교를 바로 써보실 수 있습니다.</p></details>
     </div>
   </div>
 </section>
